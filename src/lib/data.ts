@@ -34,7 +34,7 @@ async function load(): Promise<Library> {
     all<Tag>("tags", "id, name", ["name", "id"]),
     all<Curation>("curations", "*, curation_items(*)", ["created_at", "id"]),
     all<Goal>("goals", "*", ["year", "kind"]),
-    supabase.from("activities").select("*").order("id", { ascending: false }).limit(30).then((r) => check(r) as Activity[]),
+    supabase.from("activities").select("*").order("id", { ascending: false }).limit(120).then((r) => check(r) as Activity[]),
   ]);
   const ratingsOf = Map.groupBy(ratings, (r) => r.experience_id), expsOf = Map.groupBy(exps, (e) => e.work_id);
   const tag = new Map(tags.map((t) => [t.id, t]));
@@ -51,7 +51,11 @@ async function load(): Promise<Library> {
 
 export const useLoadLibrary = () => useQuery({ queryKey: ["biblioteca"], queryFn: load, staleTime: 60_000 });
 export const LibraryContext = createContext<Library | null>(null);
+/** só o que é do mundo atual (filmes, séries ou livros) */
 export const useLibrary = () => useContext(LibraryContext)!;
+export const WholeLibraryContext = createContext<Library | null>(null);
+/** tudo, qualquer que seja o mundo */
+export const useWholeLibrary = () => useContext(WholeLibraryContext)!;
 
 export const ToastContext = createContext<(text: string, bad?: boolean) => void>(() => {});
 

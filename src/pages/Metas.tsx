@@ -1,23 +1,23 @@
 import { useState } from "react";
 import { Bars } from "../components/charts";
 import { KindMark, YearStepper } from "../components/ui";
-import { KINDS } from "../domain/rules";
 import { goalProgress } from "../domain/stats";
 import type { CountMode, Kind } from "../domain/types";
 import { save, useAction, useLibrary } from "../lib/data";
 import { cap, KIND, kindCount, MONTHS, plural, today, upTo1 } from "../lib/format";
+import { useKinds } from "../lib/world";
 
 const MODES: Record<CountMode, string> = { unicas: "Cada obra conta uma vez no ano", todas: "Repetidas também contam", so_primeira_vez: "Só obras inéditas para mim" };
 
 export function Metas() {
-  const lib = useLibrary(), [year, setYear] = useState(Number(today().slice(0, 4)));
+  const lib = useLibrary(), kinds = useKinds(), [year, setYear] = useState(Number(today().slice(0, 4)));
   const past = [...new Set(lib.goals.map((g) => g.year))].filter((y) => y !== year).sort((a, b) => b - a);
   return (
     <div className="page narrow">
       <div className="toolbar"><h1 className="page-title">Metas</h1><YearStepper year={year} onChange={setYear} /></div>
-      {KINDS.map((k) => <GoalCard key={k + year} kind={k} year={year} />)}
-      {past.length > 0 && <section className="block"><h2>Outros anos</h2><div className="scroll"><table><thead><tr><th>Ano</th>{KINDS.map((k) => <th key={k}>{cap(KIND[k].many)}</th>)}</tr></thead>
-        <tbody>{past.map((y) => <tr key={y}><td><button type="button" className="link" onClick={() => setYear(y)}>{y}</button></td>{KINDS.map((k) => { const g = lib.goals.find((x) => x.year === y && x.kind === k); return <td key={k}>{g ? `${goalProgress(g, lib.done, today()).done} de ${g.target}` : "–"}</td>; })}</tr>)}</tbody></table></div></section>}
+      {kinds.map((k) => <GoalCard key={k + year} kind={k} year={year} />)}
+      {past.length > 0 && <section className="block"><h2>Outros anos</h2><div className="scroll"><table><thead><tr><th>Ano</th>{kinds.map((k) => <th key={k}>{cap(KIND[k].many)}</th>)}</tr></thead>
+        <tbody>{past.map((y) => <tr key={y}><td><button type="button" className="link" onClick={() => setYear(y)}>{y}</button></td>{kinds.map((k) => { const g = lib.goals.find((x) => x.year === y && x.kind === k); return <td key={k}>{g ? `${goalProgress(g, lib.done, today()).done} de ${g.target}` : "–"}</td>; })}</tr>)}</tbody></table></div></section>}
     </div>
   );
 }

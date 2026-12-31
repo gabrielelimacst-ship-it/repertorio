@@ -34,6 +34,13 @@ export function statusAfter(outcome: Outcome, season: number | null, current: St
 
 export const isFinished = (e: Experience) => e.outcome === "concluida" && e.season_number == null;
 
+/** Temporadas conhecidas: as do catálogo ou, no cadastro manual, a quantidade informada. */
+export const seasonNumbers = (e: Entry): number[] =>
+  e.work.seasons.length ? e.work.seasons.map((s) => s.number) : Array.from({ length: e.work.seasons_count ?? 0 }, (_, i) => i + 1);
+/** Terminar a série inteira equivale a ter visto todas. */
+export const seasonsSeen = (e: Entry): Set<number> =>
+  new Set(e.experiences.some(isFinished) ? seasonNumbers(e) : e.experiences.flatMap((x) => (x.outcome === "concluida" && x.season_number != null ? x.season_number : [])));
+
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 export const matches = (haystack: (string | null | undefined)[], needle: string) => {
   const h = fold(haystack.filter(Boolean).join(" "));

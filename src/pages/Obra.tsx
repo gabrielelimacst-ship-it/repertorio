@@ -7,12 +7,12 @@ import { WorkForm } from "../components/WorkForm";
 import { currentRating, experienceDate, experienceScore, isFinished, otherEditions, ratingValue } from "../domain/rules";
 import type { Entry, Experience } from "../domain/types";
 import { refreshWork } from "../lib/catalog";
-import { save, useAction, useLibrary, usePhotoUrls } from "../lib/data";
+import { save, useAction, usePhotoUrls, useWholeLibrary } from "../lib/data";
 import { byline, duration, language, longDate, plural, score, shortDate, SOURCE, statusLabel, STATUSES } from "../lib/format";
 import { targetOf } from "./Inicio";
 
 export function Obra() {
-  const { id } = useParams(), lib = useLibrary();
+  const { id } = useParams(), lib = useWholeLibrary();
   const entry = lib.byId.get(id ?? "");
   if (!entry) return <div className="page"><Empty title="Esta obra não está na sua biblioteca"><Link className="btn" to="/buscar">Buscar uma obra</Link></Empty></div>;
   return <Detail key={entry.work_id} entry={entry} />;
@@ -21,7 +21,7 @@ export function Obra() {
 type Reg = { exp?: Experience; season?: number; finish?: boolean };
 
 function Detail({ entry }: { entry: Entry }) {
-  const lib = useLibrary(), nav = useNavigate(), w = entry.work, kind = w.kind;
+  const lib = useWholeLibrary(), nav = useNavigate(), w = entry.work, kind = w.kind;
   const [reg, setReg] = useState<Reg>(), [sheet, setSheet] = useState<"personalizar" | "listas" | "editar">(), [tag, setTag] = useState("");
   const update = useAction((patch: Parameters<typeof save.userWork>[1]) => save.userWork(entry.work_id, patch));
   const refresh = useAction(() => refreshWork(entry.work_id), "Informações do catálogo atualizadas. O que é seu ficou como estava.");
@@ -148,7 +148,7 @@ function Customize({ entry, onClose }: { entry: Entry; onClose: () => void }) {
 }
 
 function PickLists({ entry, onClose }: { entry: Entry; onClose: () => void }) {
-  const lib = useLibrary(), [name, setName] = useState("");
+  const lib = useWholeLibrary(), [name, setName] = useState("");
   const toggle = useAction((id: string, on: boolean) => (on ? save.addItem(id, entry.work_id) : save.removeItem(id, entry.work_id)));
   const create = useAction(async (type: "lista" | "colecao") => { await save.addItem(await save.curation({ type, name: name.trim() }), entry.work_id); setName(""); });
   return (

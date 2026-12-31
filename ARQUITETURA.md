@@ -46,7 +46,11 @@ e um visitante. Fotos ficam em um espaço privado, com links que expiram em uma 
 
 ## Telas
 
-Início (a estante do ano) · Biblioteca · Buscar · Diário · Listas e coleções · Números · Metas · Perfil · página da obra.
+A entrada tem três portas: **Livros, Filmes e Séries**. Cada uma abre um ambiente com cor, vocabulário e tela inicial próprios
+(estante, película e quadro de temporadas), e só mostra o que é daquela categoria. "Ver tudo junto" reúne as três, para as listas que misturam.
+O banco não muda: cada ambiente é um filtro sobre a mesma biblioteca (`src/lib/world.ts`), escolhido pelo endereço (`#/filmes`, `#/series`, `#/livros`, `#/tudo`).
+
+Dentro de cada um: Início (a estante do ano) · Biblioteca · Buscar · Diário · Listas e coleções · Números · Metas · Perfil · página da obra.
 O registro abre por cima de qualquer tela e só exige a obra.
 
 ## Fases

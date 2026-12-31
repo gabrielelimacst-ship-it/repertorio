@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { currentRating, experienceDate, isFinished, statusAfter, weightedScore } from "../domain/rules";
 import type { Entry, Experience, Kind, Outcome, Season, Status } from "../domain/types";
-import { removePhotos, save, uploadPhoto, useAction, useLibrary, usePhotoUrls, type RatingInput } from "../lib/data";
+import { removePhotos, save, uploadPhoto, useAction, usePhotoUrls, useWholeLibrary, type RatingInput } from "../lib/data";
 import { outcomeLabel, score, statusLabel, STATUSES, today } from "../lib/format";
 import { Confirm, Icon, Sheet, Tabs } from "./ui";
 
@@ -24,7 +24,7 @@ function ScoreSlider({ id, label, value, onChange, hint }: { id: string; label: 
 
 /** Registro rápido: só a obra é obrigatória. Serve para criar e para editar uma experiência. */
 export function RegisterSheet({ target, exp, season, finish, onClose }: { target: Target; exp?: Experience; season?: number; finish?: boolean; onClose: (saved?: boolean) => void }) {
-  const lib = useLibrary();
+  const lib = useWholeLibrary();
   const { kind, entry } = target;
   const old = exp && currentRating(exp);
   const [outcome, setOutcome] = useState<Outcome>(finish ? "concluida" : exp?.outcome ?? "concluida");
@@ -90,7 +90,7 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
   return (
     <Sheet title={target.title} onClose={() => onClose()}>
       <form onSubmit={async (e) => { e.preventDefault(); if (await run()) onClose(true); }}>
-        <Tabs label="Como foi" value={outcome} onChange={setOutcome} options={(["concluida", "em_andamento", "abandonada"] as const).map((o) => [o, outcomeLabel[o]])} />
+        <Tabs label="Como foi" value={outcome} onChange={setOutcome} options={(["concluida", "em_andamento", "abandonada"] as const).map((o) => [o, outcomeLabel(o, kind)])} />
         <div className="fields">
           {kind === "serie" && (
             <label className="field">O que você viu
@@ -100,7 +100,7 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
               </select>
             </label>
           )}
-          <label className="field">{outcome === "em_andamento" ? "Comecei em" : outcome === "abandonada" ? "Larguei em" : "Terminei em"}
+          <label className="field">{outcome === "em_andamento" ? "Comecei em" : outcome === "abandonada" ? "Larguei em" : kind === "filme" ? "Assisti em" : "Terminei em"}
             <input type="date" value={when} max={today()} onChange={(e) => setWhen(e.target.value)} />
             <button type="button" className="link small" onClick={() => setWhen(when ? "" : today())}>{when ? "Não lembro a data" : "Usar hoje"}</button>
           </label>

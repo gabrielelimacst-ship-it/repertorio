@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Icon, Tabs } from "../components/ui";
 import { KINDS } from "../domain/rules";
 import type { Criterion, Kind } from "../domain/types";
-import { save, useAction, useLibrary } from "../lib/data";
+import { save, useAction, useWholeLibrary } from "../lib/data";
 import { cap, KIND, today } from "../lib/format";
 import { supabase } from "../lib/supabase";
+import { useWorld } from "../lib/world";
 import { BLOCKS, blocksOf, type Block } from "./Inicio";
 
 export function Perfil() {
-  const lib = useLibrary(), [kind, setKind] = useState<Kind>("filme"), [name, setName] = useState(lib.profile.display_name);
+  const lib = useWholeLibrary(), world = useWorld(), [kind, setKind] = useState<Kind>(world ?? "filme"), [name, setName] = useState(lib.profile.display_name);
   const [theme, setTheme] = useState<string>(localStorage.getItem("tema") ?? "auto");
   const profile = useAction(save.profile), criterion = useAction(save.criterion);
   const blocks = blocksOf(lib.profile.settings);

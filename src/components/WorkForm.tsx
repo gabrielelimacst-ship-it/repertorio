@@ -2,12 +2,14 @@ import { useState } from "react";
 import type { Kind, Work } from "../domain/types";
 import { save, useAction } from "../lib/data";
 import { cap, KIND } from "../lib/format";
+import { useWorld } from "../lib/world";
 import { Sheet, Tabs } from "./ui";
 
 const split = (s: FormDataEntryValue | null) => String(s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 
 /** Cadastro manual: para o que os catálogos não conhecem. Só o título é obrigatório. */
 export function WorkForm({ work, initial, onClose, onSaved }: { work?: Work; initial?: { kind: Kind; title: string }; onClose: () => void; onSaved: (id: string, kind: Kind, title: string) => void }) {
+  const world = useWorld();
   const [kind, setKind] = useState<Kind>(work?.kind ?? initial?.kind ?? "filme");
   const { run, busy } = useAction(async (w: Partial<Work>) => {
     const id = await save.manualWork(w, work?.id);
@@ -30,7 +32,7 @@ export function WorkForm({ work, initial, onClose, onSaved }: { work?: Work; ini
         });
         if (id) onSaved(id, kind, title);
       }}>
-        {!work && <Tabs label="Categoria" value={kind} onChange={setKind} options={(["filme", "serie", "livro"] as const).map((k) => [k, cap(KIND[k].one)])} />}
+        {!work && !world && <Tabs label="Categoria" value={kind} onChange={setKind} options={(["filme", "serie", "livro"] as const).map((k) => [k, cap(KIND[k].one)])} />}
         <div className="fields">
           <label className="field full">Título<input name="title" required maxLength={500} defaultValue={work?.title ?? initial?.title} autoFocus /></label>
           {input("who", kind === "livro" ? "Autoria" : kind === "filme" ? "Direção" : "Criação", work?.[who].join(", "), { placeholder: "separe por vírgula" })}

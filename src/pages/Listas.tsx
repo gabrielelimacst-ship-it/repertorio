@@ -4,7 +4,8 @@ import { Confirm, Cover, Empty, Icon, KindMark, Score, Sheet, Tabs } from "../co
 import { matches, sortCuration } from "../domain/rules";
 import type { Curation } from "../domain/types";
 import { save, useAction, useLibrary } from "../lib/data";
-import { byline, plural } from "../lib/format";
+import { byline, KIND, plural } from "../lib/format";
+import { useWorld } from "../lib/world";
 
 type Type = Curation["type"];
 const WORDS = { lista: { one: "lista", many: "Listas", hint: "Listas organizam: o que quer ver, o que falta comprar, os melhores de um ano." }, colecao: { one: "coleção", many: "Coleções", hint: "Coleções contam algo: obras reunidas por uma ideia, com as suas anotações ao lado." } };
@@ -47,14 +48,14 @@ function CurationForm({ type, curation: c, onClose, onSaved }: { type: Type; cur
 }
 
 export function Lista() {
-  const { id } = useParams(), lib = useLibrary(), nav = useNavigate(), c = lib.curations.find((x) => x.id === id);
+  const { id } = useParams(), lib = useLibrary(), world = useWorld(), nav = useNavigate(), c = lib.curations.find((x) => x.id === id);
   const [mode, setMode] = useState<"ver" | "organizar">("ver"), [sheet, setSheet] = useState<"editar" | "obras">(), [note, setNote] = useState<string>();
   const sort = useAction((sort_mode: Curation["sort_mode"]) => save.curation({ id, sort_mode }));
   const swap = useAction(async (a: { work_id: string; position: number }, b: { work_id: string; position: number }) => { await save.updateItem(id!, a.work_id, { position: b.position }); await save.updateItem(id!, b.work_id, { position: a.position }); });
   const drop = useAction((w: string) => save.removeItem(id!, w)), remove = useAction(async () => { await save.removeCuration(id!); return true; }, "Apagada. As obras continuam na biblioteca.");
   const saveNote = useAction(async (w: string, text: string) => { await save.updateItem(id!, w, { note: text.trim() || null }); return true; });
   if (!c) return <div className="page"><Empty title="Lista não encontrada"><Link className="btn" to="/listas">Ver todas</Link></Empty></div>;
-  const rows = sortCuration(c, (w) => lib.byId.get(w)), organizing = mode === "organizar", noted = rows.find((r) => r.entry.work_id === note);
+  const rows = sortCuration(c, (w) => lib.byId.get(w)), organizing = mode === "organizar", others = c.curation_items.length - rows.length, noted = rows.find((r) => r.entry.work_id === note);
   return (
     <div className="page">
       <Link to="/listas" className="back"><Icon n="esq" /> Listas e coleções</Link>
@@ -70,7 +71,8 @@ export function Lista() {
         ? <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} kind={e.work.kind} /></Link><button type="button" className="mood-note" onClick={() => setNote(e.work_id)}>{item.note ?? <span className="muted">Escrever uma nota</span>}</button></li>
         : <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><span className="rank">{i + 1}</span><Cover src={e.cover} title={e.title} kind={e.work.kind} /><span className="grow"><b>{e.title}</b><small className="muted">{byline(e.work)}</small>{item.note && <small>{item.note}</small>}</span>{!organizing && <><KindMark kind={e.work.kind} label={false} /><Score value={e.score} /></>}</Link>
           {organizing && <span className="organize"><button type="button" className="round" aria-label={`Subir ${e.title}`} disabled={!i || swap.busy} onClick={() => swap.run(item, rows[i - 1].item)}><Icon n="cima" /></button><button type="button" className="round" aria-label={`Descer ${e.title}`} disabled={i === rows.length - 1 || swap.busy} onClick={() => swap.run(item, rows[i + 1].item)}><Icon n="baixo" /></button><button type="button" className="round" aria-label={`Tirar ${e.title}`} onClick={() => drop.run(e.work_id)}><Icon n="x" /></button></span>}</li>)}</ol>
-      <p className="after"><Confirm ask="Apagar esta seleção?" busy={remove.busy} onConfirm={async () => { if (await remove.run()) nav("/listas"); }}>Apagar {WORDS[c.type].one}</Confirm></p>
+      {world && others > 0 && <p className="muted">Mostrando só {KIND[world].many}. Aqui também {others === 1 ? "há 1 obra" : `há ${others} obras`} de outra categoria: <a href={`#/tudo/listas/${c.id}`}>ver {WORDS[c.type].one} inteira</a>.</p>}
+      <p className="after"><Confirm ask={others > 0 ? `Apagar inteira, com as ${plural(c.curation_items.length, "obra", "obras")} dela?` : "Apagar esta seleção?"} busy={remove.busy} onConfirm={async () => { if (await remove.run()) nav("/listas"); }}>Apagar {WORDS[c.type].one}</Confirm></p>
       {sheet === "editar" && <CurationForm type={c.type} curation={c} onClose={() => setSheet(undefined)} onSaved={() => setSheet(undefined)} />}
       {sheet === "obras" && <PickWorks c={c} onClose={() => setSheet(undefined)} />}
       {noted && <Sheet title={noted.entry.title} onClose={() => setNote(undefined)}><form onSubmit={async (e) => { e.preventDefault(); if (await saveNote.run(noted.entry.work_id, String(new FormData(e.currentTarget).get("note")))) setNote(undefined); }}><label className="field full">Por que está aqui<textarea name="note" rows={4} autoFocus defaultValue={noted.item.note ?? ""} /></label><footer className="sheet-foot"><button className="btn" disabled={saveNote.busy}>Salvar</button></footer></form></Sheet>}

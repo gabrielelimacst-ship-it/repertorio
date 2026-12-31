@@ -2,19 +2,21 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Bars, Columns, Histogram } from "../components/charts";
 import { Empty, Tabs } from "../components/ui";
-import { KINDS } from "../domain/rules";
+import { experienceDate, KINDS } from "../domain/rules";
 import { bestRated, countByKind, distribution, inYear, MIN_SAMPLE, monthly, rank, summary, type Ranked } from "../domain/stats";
 import type { Entry, Kind } from "../domain/types";
 import { useLibrary } from "../lib/data";
 import { cap, KIND, MONTHS, num, plural, score } from "../lib/format";
+import { useWorld } from "../lib/world";
 
 export function Numeros() {
-  const lib = useLibrary();
+  const lib = useLibrary(), world = useWorld();
   const years = [...new Set(lib.done.flatMap((c) => c.date?.slice(0, 4) ?? []))].sort().reverse();
-  const [year, setYear] = useState(""), [kind, setKind] = useState<Kind | "tudo">("tudo");
+  const [year, setYear] = useState(""), [kind, setKind] = useState<Kind | "tudo">(world ?? "tudo");
   const ofKind = lib.done.filter((c) => kind === "tudo" || c.entry.work.kind === kind);
   const cs = year ? inYear(ofKind, Number(year)) : ofKind, s = summary(lib.entries.filter((e) => kind === "tudo" || e.work.kind === kind), cs);
   const kinds = kind === "tudo" ? KINDS : [kind];
+  const seasons = lib.entries.flatMap((e) => e.experiences).filter((x) => x.season_number != null && x.outcome === "concluida" && (!year || experienceDate(x)?.startsWith(year))).length;
   const genres = rank(s.works, (e) => e.genres), best = bestRated(genres);
   const top = (title: string, k: Kind[], f: (e: Entry) => string[], min = 1) => {
     const r = kinds.some((x) => k.includes(x)) ? rank(s.works.filter((e) => k.includes(e.work.kind)), f).filter((x) => x.count >= min).slice(0, 6) : [];
@@ -26,13 +28,14 @@ export function Numeros() {
     <div className="page">
       <h1 className="page-title">Números</h1>
       <div className="toolbar"><select aria-label="Período" value={year} onChange={(e) => setYear(e.target.value)}><option value="">Desde sempre</option>{years.map((y) => <option key={y}>{y}</option>)}</select>
-        <Tabs label="Categoria" value={kind} onChange={setKind} options={[["tudo", "Tudo"], ...KINDS.map((k): [Kind, string] => [k, cap(KIND[k].many)])]} /></div>
+        {!world && <Tabs label="Categoria" value={kind} onChange={setKind} options={[["tudo", "Tudo"], ...KINDS.map((k): [Kind, string] => [k, cap(KIND[k].many)])]} />}</div>
       {!cs.length ? <Empty title="Nada terminado neste recorte" /> : <>
         <dl className="figures">
           <div><dt>{s.works.length === 1 ? "Obra terminada" : "Obras terminadas"}</dt><dd>{num(s.works.length)}</dd></div>
           {s.mean != null && <div><dt>Nota média</dt><dd>{score(s.mean)}</dd></div>}
           {s.minutes > 0 && <div><dt>Horas de tela</dt><dd>{num(s.minutes / 60)}</dd></div>}
           {s.pages > 0 && <div><dt>Páginas lidas</dt><dd>{num(s.pages)}</dd></div>}
+          {kinds.includes("serie") && seasons > 0 && <div><dt>{seasons === 1 ? "Temporada registrada" : "Temporadas registradas"}</dt><dd>{num(seasons)}</dd></div>}
           {s.repeats > 0 && <div><dt>{s.repeats === 1 ? "Repetição" : "Repetições"}</dt><dd>{num(s.repeats)}</dd></div>}
           {!year && s.dropped > 0 && <div><dt>Abandonadas</dt><dd>{num(s.dropped)}</dd></div>}
         </dl>

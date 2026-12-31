@@ -17,7 +17,18 @@ export function statusLabel(s: Status, k: Kind): string {
   }[s];
 }
 export const STATUSES: Status[] = ["quero", "espera", "consumindo", "pausado", "concluido", "repetido", "abandonado"];
-export const outcomeLabel: Record<Outcome, string> = { concluida: "Terminei", em_andamento: "Em andamento", abandonada: "Larguei" };
+const OUTCOME: Record<Kind, Record<Outcome, string>> = {
+  filme: { concluida: "Assisti", em_andamento: "Comecei", abandonada: "Larguei" },
+  serie: { concluida: "Terminei", em_andamento: "Estou vendo", abandonada: "Larguei" },
+  livro: { concluida: "Li", em_andamento: "Estou lendo", abandonada: "Larguei" },
+};
+export const outcomeLabel = (o: Outcome, k: Kind) => OUTCOME[k][o];
+/** como cada mundo chama as mesmas telas */
+export const WORLD: Record<Kind, { name: string; library: string; diary: string; ongoing: string; emptyDiary: string }> = {
+  filme: { name: "Filmes", library: "Seus filmes", diary: "Diário de sessões", ongoing: "Começou e não terminou", emptyDiary: "Cada sessão vira uma página aqui, com data, companhia, lugar e o que ficou." },
+  serie: { name: "Séries", library: "Suas séries", diary: "Diário de séries", ongoing: "Assistindo", emptyDiary: "Cada temporada que você termina vira uma página aqui." },
+  livro: { name: "Livros", library: "Seus livros", diary: "Diário de leitura", ongoing: "Lendo agora", emptyDiary: "Cada leitura vira uma página aqui, com as datas, os trechos e o que ficou." },
+};
 
 const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

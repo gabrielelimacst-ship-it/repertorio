@@ -4,7 +4,9 @@ import { Cover, Empty, Icon, KindMark, Score, Tabs, WorkCard } from "../componen
 import { experienceDate, KINDS, matches, people } from "../domain/rules";
 import type { Entry, Kind, Status } from "../domain/types";
 import { useLibrary } from "../lib/data";
-import { byline, cap, KIND, plural, shortDate, statusLabel, STATUSES } from "../lib/format";
+import { byline, cap, KIND, plural, shortDate, statusLabel, STATUSES, WORLD } from "../lib/format";
+
+import { useWorld } from "../lib/world";
 
 const SORTS: Record<string, [string, (a: Entry, b: Entry) => number]> = {
   recentes: ["Adicionadas por último", (a, b) => b.added_at.localeCompare(a.added_at)],
@@ -17,12 +19,12 @@ const lastDate = (e: Entry) => e.experiences.map(experienceDate).filter(Boolean)
 const values = (es: Entry[], f: (e: Entry) => string[]) => [...new Set(es.flatMap(f))].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
 export function Biblioteca() {
-  const { entries } = useLibrary();
+  const { entries } = useLibrary(), world = useWorld();
   const [p, setP] = useSearchParams(); // os filtros moram no endereço: voltar de uma obra não os perde
   const get = (k: string) => p.get(k) ?? "";
   const set = (k: string, v: string) => setP((q) => { if (v) q.set(k, v); else q.delete(k); return q; }, { replace: true });
   const [limit, setLimit] = useState(120);
-  const kind = get("tipo") as Kind | "", list = get("ver") === "lista";
+  const kind: Kind | "" = world ?? (get("tipo") as Kind | ""), list = get("ver") === "lista";
   const base = useMemo(() => entries.filter((e) => !kind || e.work.kind === kind), [entries, kind]);
   const shown = useMemo(() => {
     const g = (k: string) => p.get(k) ?? "";
@@ -38,13 +40,13 @@ export function Biblioteca() {
   );
   const same = (v: string[]): [string, string][] => v.map((x) => [x, x]);
 
-  if (!entries.length) return <div className="page"><h1 className="page-title">Biblioteca</h1><Empty title="Nenhuma obra ainda"><p>Tudo que você guardar ou registrar aparece aqui.</p><Link className="btn" to="/buscar">Buscar a primeira</Link></Empty></div>;
+  if (!entries.length) return <div className="page"><h1 className="page-title">{world ? WORLD[world].library : "Biblioteca"}</h1><Empty title="Nenhuma obra ainda"><p>Tudo que você guardar ou registrar aparece aqui.</p><Link className="btn" to="/buscar">Buscar a primeira</Link></Empty></div>;
   return (
     <div className="page">
-      <h1 className="page-title">Biblioteca</h1>
+      <h1 className="page-title">{world ? WORLD[world].library : "Biblioteca"}</h1>
       <div className="toolbar">
-        <Tabs label="Categoria" value={kind || "tudo"} onChange={(v) => setP((q) => { if (v === "tudo") q.delete("tipo"); else q.set("tipo", v); q.delete("pessoa"); q.delete("genero"); return q; }, { replace: true })}
-          options={[["tudo", "Tudo"], ...KINDS.map((k): [string, React.ReactNode] => [k, cap(KIND[k].many)])]} />
+        {!world && <Tabs label="Categoria" value={kind || "tudo"} onChange={(v) => setP((q) => { if (v === "tudo") q.delete("tipo"); else q.set("tipo", v); q.delete("pessoa"); q.delete("genero"); return q; }, { replace: true })}
+          options={[["tudo", "Tudo"], ...KINDS.map((k): [string, React.ReactNode] => [k, cap(KIND[k].many)])]} />}
         <div className="search-bar small"><Icon n="busca" /><input type="search" value={get("q")} onChange={(e) => set("q", e.target.value)} placeholder="Título ou pessoa" aria-label="Procurar na biblioteca" /></div>
         <select aria-label="Ordenar" value={get("ordem") || "recentes"} onChange={(e) => set("ordem", e.target.value)}>{Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
         <button type="button" className="round" aria-label={list ? "Ver em grade" : "Ver em lista"} onClick={() => set("ver", list ? "" : "lista")}><Icon n={list ? "grade" : "listas"} /></button>
