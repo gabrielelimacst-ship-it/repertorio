@@ -1,13 +1,14 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { HashRouter, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import "@fontsource-variable/sofia-sans";
 import "@fontsource-variable/sofia-sans-extra-condensed";
 import "./app.css";
 import { Icon, type IconName } from "./components/ui";
 import { LibraryContext, ToastContext, useLoadLibrary, WholeLibraryContext } from "./lib/data";
+import { keepSteady } from "./lib/steady";
 import { configured, supabase } from "./lib/supabase";
 import { WORLD } from "./lib/format";
 import { only, WorldContext, worldFromHash, WORLDS, type WorldId } from "./lib/world";
@@ -42,7 +43,9 @@ function Shell({ world }: { world: WorldId }) {
   const kind = WORLDS[world];
   const { data, error, refetch, isFetching } = useLoadLibrary(), { pathname } = useLocation();
   const lib = useMemo(() => data && only(data, kind), [data, kind]);
-  useEffect(() => { scrollTo(0, 0); }, [pathname]);
+  const how = useNavigationType();
+  // tela nova começa no topo; ao voltar, o navegador devolve à posição em que você estava
+  useEffect(() => { if (how !== "POP") scrollTo(0, 0); }, [pathname, how]);
   if (error && !data) return <main className="page"><h1 className="page-title">Não consegui abrir sua biblioteca</h1><p className="note bad">{error.message}</p><p><button className="btn" disabled={isFetching} onClick={() => refetch()}>Tentar de novo</button> <button className="link" onClick={() => supabase.auth.signOut()}>Sair</button></p></main>;
   return (
     <div className={`world w-${world}`}>
@@ -77,6 +80,7 @@ function App() {
   );
 }
 
+keepSteady();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>{configured ? <QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider> : <FaltaConfigurar />}</StrictMode>,
 );

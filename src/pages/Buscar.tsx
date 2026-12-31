@@ -35,7 +35,7 @@ export function Buscar() {
   return (
     <div className="page narrow">
       <h1 className="page-title">{world ? `Buscar ${KIND[world].many}` : "Buscar"}</h1>
-      <div className="search-bar"><Icon n="busca" /><input type="search" autoFocus value={text} onChange={(e) => setText(e.target.value)} aria-label="Título" placeholder={kind === "livro" ? "Título, autor ou ISBN" : "Título em português ou no original"} /></div>
+      <div className="search-bar"><Icon n="busca" /><input type="search" autoFocus={matchMedia("(pointer: fine)").matches} value={text} onChange={(e) => setText(e.target.value)} aria-label="Título" placeholder={kind === "livro" ? "Título, autor ou ISBN" : "Título em português ou no original"} /></div>
       {!world && <Tabs label="Categoria" value={kind} onChange={(k) => setParams({ em: k, ...(q && { q }) }, { replace: true })} options={KINDS.map((k) => [k, <><i className={`dot k-${k}`} /> {cap(KIND[k].many)}</>])} />}
 
       {mine.length > 0 && <section><h2 className="sub">Já na sua biblioteca</h2><ul className="hits">{mine.map((e) => <li key={e.work_id}><Link className="hit" to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} kind={kind} /><span><b>{e.title}</b><span className="muted">{byline(e.work)}</span><span className="muted small">{statusLabel(e.status, kind)}</span></span></Link></li>)}</ul></section>}

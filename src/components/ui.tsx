@@ -49,7 +49,11 @@ export function Sheet({ title, onClose, children, wide }: { title: string; onClo
   useEffect(() => { ref.current?.showModal(); }, []);
   return (
     <dialog ref={ref} className={wide ? "sheet wide" : "sheet"} aria-label={title} onCancel={(e) => { if (e.target === ref.current) { e.preventDefault(); onClose(); } }}
-      onMouseDown={(e) => { if (e.target === ref.current) onClose(); }}>
+      onMouseDown={(e) => {
+        // só fora do painel: a barra de rolagem dele também conta como "o próprio painel"
+        const r = e.currentTarget.getBoundingClientRect();
+        if (e.target === ref.current && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) onClose();
+      }}>
       <div className="sheet-in">
         <header className="sheet-head"><h2>{title}</h2><button type="button" className="round" onClick={onClose} aria-label="Fechar"><Icon n="x" /></button></header>
         {children}
