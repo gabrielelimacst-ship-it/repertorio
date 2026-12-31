@@ -137,5 +137,5 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--ink); fl
 html { overscroll-behavior: none; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; } html:has(dialog[open]) { overflow: hidden; } html:has(.doors) { scrollbar-gutter: auto; }
 body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 a, img, svg { -webkit-user-drag: none; } a:has(img, .cover), button, summary, img, svg, .nav, .tabs, .chips, .shelf, .strip, .board, .stepper, .columns, .doors, .slider { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.strip, .row-scroll, .tabs, .scroll { overscroll-behavior-x: contain; } .slider input { touch-action: pan-y; }
+.strip, .row-scroll, .tabs, .scroll { overscroll-behavior-x: contain; } .slider input { touch-action: none; }
 @media (hover: hover) { .spine:hover { translate: 0 -7px; } .door:hover svg { translate: 0 -10px; } }

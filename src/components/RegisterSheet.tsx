@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { currentRating, experienceDate, isFinished, statusAfter, weightedScore } from "../domain/rules";
 import type { Entry, Experience, Kind, Outcome, Season, Status } from "../domain/types";
 import { removePhotos, save, uploadPhoto, useAction, usePhotoUrls, useWholeLibrary, type RatingInput } from "../lib/data";
@@ -10,11 +10,43 @@ export interface Target { work_id: string; title: string; kind: Kind; seasons: S
 const MOODS = ["Leveza", "Emoção", "Reflexão", "Animação", "Tensão", "Melancolia", "Cansaço", "Paz"];
 
 function ScoreSlider({ id, label, value, onChange, hint }: { id: string; label: string; value: number | null; onChange: (v: number | null) => void; hint?: string }) {
+  const input = useRef<HTMLInputElement>(null), change = useRef(onChange);
+  useEffect(() => { change.current = onChange; });
+  // Com o dedo, a barra cuida do gesto inteiro: senão o celular pode entendê-lo como rolagem e levar o painel junto.
+  // Mouse e teclado continuam com o comportamento do navegador.
+  useEffect(() => {
+    const el = input.current!;
+    let x = 0, y = 0, mode: "espera" | "nota" | null = null;
+    const rate = (clientX: number) => {
+      const r = el.getBoundingClientRect(), thumb = 16;
+      const at = Math.min(1, Math.max(0, (clientX - r.left - thumb / 2) / (r.width - thumb)));
+      change.current(Math.round(at * 100) / 10);
+    };
+    const start = (e: TouchEvent) => { e.preventDefault(); mode = e.touches.length === 1 ? "espera" : null; x = e.touches[0].clientX; y = e.touches[0].clientY; };
+    const move = (e: TouchEvent) => {
+      e.preventDefault();
+      if (!mode) return;
+      const t = e.touches[0];
+      // só vira nota quando o dedo anda de lado; passar reto na vertical não avalia sem querer
+      if (mode === "espera" && Math.abs(t.clientX - x) > 6) mode = "nota";
+      if (mode === "nota") rate(t.clientX);
+    };
+    const end = (e: TouchEvent) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      if (mode === "espera" && Math.abs(t.clientY - y) < 10) rate(t.clientX); // toque simples
+      mode = null;
+    };
+    const cancel = () => { mode = null; };
+    const active = { passive: false };
+    el.addEventListener("touchstart", start, active); el.addEventListener("touchmove", move, active); el.addEventListener("touchend", end, active); el.addEventListener("touchcancel", cancel);
+    return () => { el.removeEventListener("touchstart", start); el.removeEventListener("touchmove", move); el.removeEventListener("touchend", end); el.removeEventListener("touchcancel", cancel); };
+  }, []);
   return (
     <div className={value == null ? "slider unset" : "slider"}>
       <label htmlFor={id}>{label}{hint && <small>{hint}</small>}</label>
-      <input id={id} type="range" min="0" max="10" step="0.1" value={value ?? 5} aria-valuetext={value == null ? "não avaliado" : score(value)}
-        onChange={(e) => onChange(Number(e.target.value))} onPointerUp={(e) => value == null && onChange(Number(e.currentTarget.value))}
+      <input ref={input} id={id} type="range" min="0" max="10" step="0.1" value={value ?? 5} aria-valuetext={value == null ? "não avaliado" : score(value)}
+        onChange={(e) => onChange(Number(e.target.value))} onPointerUp={(e) => e.pointerType !== "touch" && value == null && onChange(Number(e.currentTarget.value))}
         onKeyDown={(e) => { if (value == null && (e.key === " " || e.key === "Enter")) { e.preventDefault(); onChange(5); } }} />
       <output>{value == null ? "–" : score(value)}</output>
       <button type="button" className="round tiny" aria-label={`Limpar ${label}`} disabled={value == null} onClick={() => onChange(null)}><Icon n="x" /></button>
