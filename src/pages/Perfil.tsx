@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { NinhoImport } from "../components/NinhoImport";
 import { Icon, Tabs } from "../components/ui";
 import { bookMode, type BookMode } from "../domain/bookmode";
 import { KINDS } from "../domain/rules";
@@ -13,7 +12,6 @@ import { BLOCKS, blocksOf, type Block } from "./Inicio";
 export function Perfil() {
   const lib = useWholeLibrary(), world = useWorld(), [kind, setKind] = useState<Kind>(world ?? "filme"), [name, setName] = useState(lib.profile.display_name);
   const [theme, setTheme] = useState<string>(localStorage.getItem("tema") ?? "auto");
-  const [ninho, setNinho] = useState(false);
   const profile = useAction(save.profile), criterion = useAction(save.criterion), mode = useAction((m: BookMode) => save.bookMode(m, lib), "Pronto. Os outros critérios ficaram guardados.");
   useBookStars(kind === "livro");
   const blocks = blocksOf(lib.profile.settings);
@@ -47,8 +45,7 @@ export function Perfil() {
         {blocks.map((b, i) => <li key={b}><span className="grow">{BLOCKS[b]}</span><button type="button" className="round" aria-label={`Subir ${BLOCKS[b]}`} disabled={!i || profile.busy} onClick={() => move(i, -1)}><Icon n="cima" /></button><button type="button" className="round" aria-label={`Descer ${BLOCKS[b]}`} disabled={i === blocks.length - 1 || profile.busy} onClick={() => move(i, 1)}><Icon n="baixo" /></button><button type="button" className="round" aria-label={`Esconder ${BLOCKS[b]}`} disabled={profile.busy} onClick={() => setBlocks(blocks.filter((x) => x !== b))}><Icon n="x" /></button></li>)}
       </ul><p>{(Object.keys(BLOCKS) as Block[]).filter((b) => !blocks.includes(b)).map((b) => <button type="button" key={b} className="chip" onClick={() => setBlocks([...blocks, b])}>{BLOCKS[b]} +</button>)}</p></section>
 
-      <section className="block"><h2>Seus dados</h2><p className="muted">Um arquivo com toda a biblioteca, diário, notas, listas e metas. As fotos não vão junto.</p><button type="button" className="btn ghost" onClick={exportAll}>Baixar cópia</button> <button type="button" className="btn ghost" onClick={() => setNinho(true)}>Trazer livros do Ninho</button></section>
-      {ninho && <NinhoImport onClose={() => setNinho(false)} />}
+      <section className="block"><h2>Seus dados</h2><p className="muted">Um arquivo com toda a biblioteca, diário, notas, listas e metas. As fotos não vão junto.</p><button type="button" className="btn ghost" onClick={exportAll}>Baixar cópia</button></section>
       <section className="block credits"><button type="button" className="btn ghost" onClick={() => supabase.auth.signOut()}>Sair</button>
         <p className="muted small">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">TMDB</a>. Livros: <a href="https://books.google.com" target="_blank" rel="noreferrer">Google Books</a> e <a href="https://openlibrary.org" target="_blank" rel="noreferrer">Open Library</a>.</p></section>
     </div>

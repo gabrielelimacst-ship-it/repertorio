@@ -110,7 +110,6 @@ export const save = {
     const r = id ? supabase.from("works").update(w).eq("id", id) : supabase.from("works").insert(row);
     return (check(await r.select("id").single()) as { id: string }).id;
   },
-  dropManual: async (id: string) => { check(await supabase.from("works").delete().eq("id", id).select("id")); },
   register: async (work: string, status: string, exp: ExpInput, rating: RatingInput, tags: string[]) =>
     check(await supabase.rpc("register_experience", { p_work: work, p_status: status, p_exp: exp, p_scores: rating.scores, p_manual: rating.manual, p_tags: tags })) as string,
   updateExperience: async (e: Experience, status: UserWork["status"], exp: ExpInput, rating: RatingInput | null) => {

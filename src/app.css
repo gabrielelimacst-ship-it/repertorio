@@ -146,6 +146,3 @@ a, img, svg { -webkit-user-drag: none; } a:has(img, .cover), button, summary, im
 .review-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 2px solid var(--ink); font-size: 18px; } .review-total small { font-weight: 420; color: var(--soft); margin-left: 6px; }
 @media (prefers-reduced-motion: no-preference) { .star-row .on { animation: star .28s cubic-bezier(.3, 1.6, .5, 1); } @keyframes star { 50% { scale: 1.35; rotate: -12deg; } } }
 .star-facts { max-width: 420px; margin: 6px 0; } .star-facts li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 15px; } .felt { font-weight: 620; }
-
-/* trazer livros do Ninho */
-.bring li { display: grid; grid-template-columns: 24px 54px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); } .bring li > div { display: grid; gap: 3px; min-width: 0; } .bring input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ink); } .bring .off > :not(input) { opacity: .5; } .bring select { max-width: 100%; margin-top: 4px; } .clip { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
