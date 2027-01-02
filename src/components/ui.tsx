@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Entry, Kind } from "../domain/types";
 import { byline, cap, KIND, score } from "../lib/format";
+import { useWorld } from "../lib/world";
 
 const PATHS = {
   inicio: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", biblioteca: "M5 4h4v16H5zM11 4h3v16h-3zM16 5l3-1 3.500 15-3 1z", mais: "M12 5v14M5 12h14",
@@ -22,9 +23,11 @@ export function Cover({ src, title, kind }: { src?: string | null; title: string
   return <span className={`cover blank k-${kind}`} aria-hidden="true"><b>{title}</b></span>;
 }
 
-export const KindMark = ({ kind, label = true }: { kind: Kind; label?: boolean }) => (
-  <span className="kind"><i className={`dot k-${kind}`} />{label && cap(KIND[kind].one)}</span>
-);
+/** A cor da categoria só informa em "tudo junto"; dentro de um mundo tudo é da mesma categoria e a marca some. */
+export function KindMark({ kind, label = true }: { kind: Kind; label?: boolean }) {
+  const mixed = !useWorld();
+  return mixed || label ? <span className="kind">{mixed && <i className={`dot k-${kind}`} />}{label && cap(KIND[kind].one)}</span> : null;
+}
 export const Score = ({ value }: { value: number | null }) => (value == null ? null : <span className="score" aria-label={`Nota ${score(value)}`}>{score(value)}</span>);
 
 export const WorkCard = ({ entry, sub }: { entry: Entry; sub?: ReactNode }) => (
