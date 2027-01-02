@@ -26,9 +26,9 @@ const OUTCOME: Record<Kind, Record<Outcome, string>> = {
 export const outcomeLabel = (o: Outcome, k: Kind) => OUTCOME[k][o];
 /** como cada mundo chama as mesmas telas */
 export const WORLD: Record<Kind, { name: string; library: string; diary: string; ongoing: string; emptyDiary: string }> = {
-  filme: { name: "Filmes", library: "Seus filmes", diary: "Diário de sessões", ongoing: "Começou e não terminou", emptyDiary: "Cada sessão vira uma página aqui, com data, companhia, lugar e o que ficou." },
-  serie: { name: "Séries", library: "Suas séries", diary: "Diário de séries", ongoing: "Assistindo", emptyDiary: "Cada temporada que você termina vira uma página aqui." },
-  livro: { name: "Livros", library: "Seus livros", diary: "Diário de leitura", ongoing: "Lendo agora", emptyDiary: "Cada leitura vira uma página aqui, com as datas, os trechos e o que ficou." },
+  filme: { name: "Filmes", library: "Seus filmes", diary: "Diário de sessões", ongoing: "Começou e não terminou", emptyDiary: "Comece pelo último filme que você viu. Só a data já basta." },
+  serie: { name: "Séries", library: "Suas séries", diary: "Diário de séries", ongoing: "Assistindo", emptyDiary: "Comece pela última temporada que você viu. Só a data já basta." },
+  livro: { name: "Livros", library: "Seus livros", diary: "Diário de leitura", ongoing: "Lendo agora", emptyDiary: "Comece pelo último livro que você leu. Só a data já basta." },
 };
 
 const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -40,6 +40,8 @@ export const score = (n: number | null | undefined) => (n == null ? "–" : n ==
 
 /** Datas são guardadas como AAAA-MM-DD, sem fuso: o dia que a pessoa escolheu é o dia que aparece. */
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+/** "sábado, 2 de janeiro" */
+export const todayLabel = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 const local = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
 export const longDate = (iso: string) => local(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
 export const shortDate = (iso: string) => local(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "").replace(" de ", " ");

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Bars, Columns, Histogram } from "../components/charts";
-import { Empty, Tabs } from "../components/ui";
+import { Empty, Head, Pick, Tabs } from "../components/ui";
 import { experienceDate, KINDS } from "../domain/rules";
 import { bestRated, countByKind, distribution, inYear, MIN_SAMPLE, monthly, rank, summary, withoutMonth, type Ranked } from "../domain/stats";
 import type { Entry, Kind } from "../domain/types";
@@ -23,13 +23,13 @@ export function Numeros() {
     return r.length > 0 && <section className="block" key={title}><h2>{title}</h2><Bars rows={r.map(row)} /></section>;
   };
   const byYear = [...years].reverse();
-  if (!lib.done.length) return <div className="page"><h1 className="page-title">Números</h1><Empty title="Ainda não há o que contar"><p>Os números saem do que você registrar como terminado.</p><Link className="btn" to="/buscar">Registrar algo</Link></Empty></div>;
+  if (!lib.done.length) return <div className="page"><Head title="Números" sub="As contas do que você viu e leu." /><Empty title="Ainda não há o que contar"><p>Uma obra terminada já abre a conta. Vale uma antiga.</p><Link className="btn" to="/buscar">Registrar algo</Link></Empty></div>;
   return (
     <div className="page">
-      <h1 className="page-title">Números</h1>
-      <div className="toolbar"><select aria-label="Período" value={year} onChange={(e) => setYear(e.target.value)}><option value="">Desde sempre</option>{years.map((y) => <option key={y}>{y}</option>)}</select>
+      <Head title="Números" sub="As contas do que você viu e leu." />
+      <div className="filters"><Pick label="Período" any="Desde sempre" value={year} onChange={setYear} options={years.map((y) => [y, y])} />
         {!world && <Tabs label="Categoria" value={kind} onChange={setKind} options={[["tudo", "Tudo"], ...KINDS.map((k): [Kind, string] => [k, cap(KIND[k].many)])]} />}</div>
-      {!cs.length ? <Empty title="Nada terminado neste recorte" /> : <>
+      {!cs.length ? <Empty title="Nada terminado neste recorte"><button type="button" className="btn small ghost" onClick={() => { setYear(""); setKind(world ?? "tudo"); }}>Ver tudo</button></Empty> : <>
         <dl className="figures">
           <div><dt>{s.works.length === 1 ? "Obra terminada" : "Obras terminadas"}</dt><dd>{num(s.works.length)}</dd></div>
           {s.mean != null && <div><dt>Nota média</dt><dd>{score(s.mean)}</dd></div>}

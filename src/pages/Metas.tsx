@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bars } from "../components/charts";
-import { KindMark, YearStepper } from "../components/ui";
+import { Head, KindMark, YearStepper } from "../components/ui";
 import { goalProgress } from "../domain/stats";
 import type { CountMode, Kind } from "../domain/types";
 import { save, useAction, useLibrary } from "../lib/data";
@@ -14,7 +14,7 @@ export function Metas() {
   const past = [...new Set(lib.goals.map((g) => g.year))].filter((y) => y !== year).sort((a, b) => b - a);
   return (
     <div className="page narrow">
-      <div className="toolbar"><h1 className="page-title">Metas</h1><YearStepper year={year} onChange={setYear} /></div>
+      <Head title="Metas" sub="Um número para perseguir, se quiser."><YearStepper year={year} onChange={setYear} /></Head>
       {kinds.map((k) => <GoalCard key={k + year} kind={k} year={year} />)}
       {past.length > 0 && <section className="block"><h2>Outros anos</h2><div className="scroll"><table><thead><tr><th>Ano</th>{kinds.map((k) => <th key={k}>{cap(KIND[k].many)}</th>)}</tr></thead>
         <tbody>{past.map((y) => <tr key={y}><td><button type="button" className="link" onClick={() => setYear(y)}>{y}</button></td>{kinds.map((k) => { const g = lib.goals.find((x) => x.year === y && x.kind === k); return <td key={k}>{g ? `${goalProgress(g, lib.done, today()).done} de ${g.target}` : "–"}</td>; })}</tr>)}</tbody></table></div></section>}
@@ -42,7 +42,7 @@ function GoalCard({ kind, year }: { kind: Kind; year: number }) {
         <label className="field">Como contar<select value={mode} onChange={(e) => store.run({ ...pick(goal), count_mode: e.target.value as CountMode })}>{Object.entries(MODES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         {p.done > 0 && <details className="more"><summary>Mês a mês</summary><Bars rows={p.months.map((v, i) => ({ name: MONTHS[i], value: v }))} /></details>}
       </>}
-      {!goal && <p className="muted small">Já {kindCount(lib.done.filter((c) => c.entry.work.kind === kind && c.date?.startsWith(String(year))).length, kind)} em {year}, sem meta definida.</p>}
+      {!goal && <p className="muted small">Já {kindCount(lib.done.filter((c) => c.entry.work.kind === kind && c.date?.startsWith(String(year))).length, kind)} em {year}, sem meta definida. Dá para começar pequeno: <button type="button" className="link small" disabled={store.busy} onClick={() => { setTarget("12"); store.run({ year, kind, target: 12, count_mode: mode }); }}>{kind === "serie" ? "uma" : "um"} por mês</button>.</p>}
     </section>
   );
 }

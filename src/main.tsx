@@ -55,7 +55,7 @@ function Shell({ world }: { world: WorldId }) {
       <main>{data && lib ? <WholeLibraryContext value={data}><LibraryContext value={lib}><Routes>
         <Route path="/" element={<Inicio />} /><Route path="/biblioteca" element={<Biblioteca />} /><Route path="/buscar" element={<Buscar />} /><Route path="/obra/:id" element={<Obra />} />
         <Route path="/diario" element={<Diario />} /><Route path="/listas" element={<Listas />} /><Route path="/listas/:id" element={<Lista />} /><Route path="/numeros" element={<Numeros />} />
-        <Route path="/metas" element={<Metas />} /><Route path="/perfil" element={<Perfil />} /><Route path="*" element={<Inicio />} />
+        <Route path="/metas" element={<Metas />} /><Route path="/perfil" element={<Perfil />} /><Route path="/perfil/:part" element={<Perfil />} /><Route path="*" element={<Inicio />} />
       </Routes></LibraryContext></WholeLibraryContext> : <p className="page muted" role="status">Abrindo sua biblioteca…</p>}</main>
     </div>
   );

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Entry, Kind } from "../domain/types";
-import { byline, cap, KIND, score } from "../lib/format";
+import { byline, cap, KIND, score, todayLabel } from "../lib/format";
+import { scribble } from "../lib/rabisco";
 import { useWorld } from "../lib/world";
 import { Art } from "./Art";
 
@@ -13,6 +14,19 @@ export type IconName = keyof typeof PATHS;
 export const Icon = ({ n, fill }: { n: IconName; fill?: boolean }) => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[n]} /></svg>
 );
+
+/** O mesmo topo em toda tela: o dia, o nome da tela e uma frase. "children" fica ao lado do título (o ano, por exemplo). */
+export const Head = ({ title, sub, children }: { title: string; sub: string; children?: ReactNode }) => (
+  <header className="head"><p>{todayLabel()}</p><div><h1 className="page-title">{title}</h1>{children}</div><p>{sub}</p></header>
+);
+
+/** Filtro em formato de etiqueta. O select fica invisível por cima: o toque abre a lista do próprio aparelho, sem dar zoom. */
+export function Pick({ label, value, options, onChange, any, disabled }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void; any?: string; disabled?: boolean }) {
+  return (
+    <label className={any != null && value ? "chip pick on" : "chip pick"}><span>{options.find(([v]) => v === value)?.[1] ?? any ?? label}</span><Icon n="baixo" />
+      <select aria-label={label} value={value} disabled={disabled} onChange={(e) => { onChange(e.target.value); scribble(e.currentTarget.parentElement!); }}>{any != null && <option value="">{any === label ? "Tanto faz" : any}</option>}{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+  );
+}
 
 /** Capa; quando não há imagem (ou ela falha), uma capa só com o título. */
 export function Cover({ src, title }: { src?: string | null; title: string }) {
@@ -44,7 +58,7 @@ export function Tabs<T extends string>({ options, value, onChange, label }: { op
   );
 }
 
-/** Painel que sobe no celular e abre no centro no computador. Esc, fundo e X fecham. */
+/** Janela no centro da tela, com o fundo desfocado. Esc, fundo e X fecham. */
 export function Sheet({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);

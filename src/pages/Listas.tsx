@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Art } from "../components/Art";
-import { Confirm, Cover, Empty, Icon, KindMark, Score, Sheet, Tabs } from "../components/ui";
+import { Confirm, Cover, Empty, Head, Icon, KindMark, Score, Sheet, Tabs } from "../components/ui";
 import { matches, sortCuration } from "../domain/rules";
 import type { Curation } from "../domain/types";
 import { save, useAction, useLibrary } from "../lib/data";
@@ -17,10 +17,10 @@ export function Listas() {
   const shown = lib.curations.filter((c) => c.type === type);
   return (
     <div className="page">
-      <h1 className="page-title">Listas e coleções</h1>
+      <Head title="Listas e coleções" sub="As suas escolhas, na sua ordem." />
       <div className="toolbar"><Tabs label="Tipo" value={type} onChange={setType} options={[["lista", "Listas"], ["colecao", "Coleções"]]} /><button type="button" className="btn small" onClick={() => setCreating(true)}>Criar {WORDS[type].one}</button></div>
       <p className="muted">{WORDS[type].hint}</p>
-      {!shown.length ? <Empty title={`Nenhuma ${WORDS[type].one} ainda`} /> : <ul className={type === "lista" ? "curations" : "curations moods"}>{shown.map((c) => {
+      {!shown.length ? <Empty title={`Nenhuma ${WORDS[type].one} ainda`}><p>Três obras já fazem uma.</p></Empty> : <ul className={type === "lista" ? "curations" : "curations moods"}>{shown.map((c) => {
         const rows = sortCuration(c, (id) => lib.byId.get(id));
         return <li key={c.id}><Link to={`/listas/${c.id}`}>
           <span className={c.cover_url ? "fan one" : "fan"}>{c.cover_url ? <img src={c.cover_url} alt="" /> : rows.slice(0, type === "lista" ? 5 : 4).map(({ entry: e }) => <Cover key={e.work_id} src={e.cover} title={e.title} />)}</span>
@@ -67,7 +67,7 @@ export function Lista() {
         <select aria-label="Ordenar" value={c.sort_mode} disabled={organizing} onChange={(e) => sort.run(e.target.value as Curation["sort_mode"])}><option value="manual">Minha ordem</option><option value="nota">Maior nota</option><option value="data">Adicionadas por último</option><option value="titulo">Título</option></select>
         {rows.length > 0 && <button type="button" className="btn small ghost" aria-pressed={organizing} onClick={async () => { if (!organizing && c.sort_mode !== "manual") await sort.run("manual"); setMode(organizing ? "ver" : "organizar"); }}>{organizing ? "Pronto" : "Organizar"}</button>}
         <button type="button" className="link" onClick={() => setSheet("editar")}>Editar</button></div>
-      {!rows.length && <Empty title="Ainda sem obras" />}
+      {!rows.length && <Empty title="Ainda sem obras"><p>Comece com uma. A ordem você vê depois.</p></Empty>}
       <ol className={c.type === "colecao" && !organizing ? "mood" : "table-list numbered"}>{rows.map(({ entry: e, item }, i) => c.type === "colecao" && !organizing
         ? <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} /></Link><button type="button" className="mood-note" onClick={() => setNote(e.work_id)}>{item.note ?? <span className="muted">Escrever uma nota</span>}</button></li>
         : <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><span className="rank">{i + 1}</span><Cover src={e.cover} title={e.title} /><span className="grow"><b>{e.title}</b><small className="muted">{byline(e.work)}</small>{item.note && <small>{item.note}</small>}</span>{!organizing && <><KindMark kind={e.work.kind} label={false} /><Score value={e.score} /></>}</Link>

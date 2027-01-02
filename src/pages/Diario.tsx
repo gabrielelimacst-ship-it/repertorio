@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { RegisterSheet } from "../components/RegisterSheet";
-import { Cover, Empty, KindMark, Score, Tabs } from "../components/ui";
+import { Cover, Empty, Head, KindMark, Pick, Score, Tabs } from "../components/ui";
 import { byDate, experienceDate, experienceScore, isFinished, KINDS, precisionOf } from "../domain/rules";
 import type { Entry, Experience, Kind } from "../domain/types";
 import { useLibrary } from "../lib/data";
@@ -20,11 +20,11 @@ export function Diario() {
   const months = Map.groupBy(rows.slice(0, limit), (x) => { const d = experienceDate(x.exp); return !d ? "Sem data" : precisionOf(x.exp) === "ano" ? `${d.slice(0, 4)}, sem o mês` : monthYear(d); });
   return (
     <div className="page narrow">
-      <h1 className="page-title">{world ? WORLD[world].diary : "Diário"}</h1>
-      {!all.length ? <Empty draw title="Seu diário está em branco"><p>{world ? WORLD[world].emptyDiary : "Cada vez que você vê ou lê algo vira uma página aqui, com data, companhia, humor e o que ficou."}</p><Link className="btn" to="/buscar">Escrever a primeira</Link></Empty> : <>
-        <div className="toolbar">{!world && <Tabs label="Categoria" value={kind} onChange={setKind} options={[["tudo", "Tudo"], ...KINDS.map((k): [Kind, string] => [k, cap(KIND[k].many)])]} />}
-          <select aria-label="Período" value={year} onChange={(e) => setYear(e.target.value)}><option value="">Todos os anos</option>{years.map((y) => <option key={y}>{y}</option>)}{all.some((x) => !experienceDate(x.exp)) && <option value="sem">Sem data</option>}</select></div>
-        {!rows.length && <Empty title="Nada neste período" />}
+      <Head title={world ? WORLD[world].diary : "Diário"} sub="Quando foi e o que ficou." />
+      {!all.length ? <Empty draw title="Seu diário está em branco"><p>{world ? WORLD[world].emptyDiary : "Comece pela última coisa que você viu ou leu. Só a data já basta."}</p><Link className="btn" to="/buscar">Registrar agora</Link></Empty> : <>
+        <div className="filters">{!world && <Tabs label="Categoria" value={kind} onChange={setKind} options={[["tudo", "Tudo"], ...KINDS.map((k): [Kind, string] => [k, cap(KIND[k].many)])]} />}
+          <Pick label="Período" any="Todos os anos" value={year} onChange={setYear} options={[...years.map((y): [string, string] => [y, y]), ...(all.some((x) => !experienceDate(x.exp)) ? [["sem", "Sem data"] as [string, string]] : [])]} /></div>
+        {!rows.length && <Empty title="Nada neste período"><button type="button" className="btn small ghost" onClick={() => { setYear(""); setKind("tudo"); }}>Ver tudo</button></Empty>}
         {[...months].map(([month, xs]) => <section key={month} className="diary-month"><h2>{month}</h2><ol>{xs.map(({ entry, exp }) => {
           const d = experienceDate(exp), again = isFinished(exp) && entry.experiences.filter(isFinished)[0] !== exp;
           return <li key={exp.id} className="diary"><time dateTime={d?.slice(0, { dia: 10, mes: 7, ano: 4 }[precisionOf(exp)])}>{d && precisionOf(exp) === "dia" ? <><b>{Number(d.slice(8, 10))}</b><small>{weekday(d)}</small></> : <small>{whenLabel(exp)}</small>}</time>

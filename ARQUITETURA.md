@@ -57,7 +57,10 @@ Visual: **preto é do app, vermelho é seu.** Papel branco, tinta `#161514`, mes
 escolheu, notou ou marcou. Roboto Serif estreita nos títulos. Escala: título 30, seção 20, texto 15, apoio 13, campos 16 (abaixo disso o iPhone dá zoom), traços de 1px.
 O rabisco é um gesto: aparece em volta do que a pessoa acabou de escolher e some (`src/lib/rabisco.ts`); o que fica marcado é tinta cheia com um traço fino. Nada passa por cima das capas. Os desenhos ficam em `src/brand/` e a fonte é o livro da marca ("Repertô: nova identidade"); `inicio.svg` e `listas.svg` não vêm dele, foram feitos para a barra.
 
-O registro abre por cima de qualquer tela e só exige a obra.
+Toda tela começa com o mesmo topo (`Head`: o dia, o título e uma frase). Cada bloco tem uma etiqueta pequena em maiúsculas. Filtros são etiquetas (`Pick`) numa linha
+que desliza, com os escolhidos na frente. O Perfil é um menu e cada assunto abre na própria tela (`#/…/perfil/criterios`). Tela vazia sugere um primeiro passo pequeno.
+
+O registro abre no centro da tela, por cima de qualquer tela e só exige a obra.
 
 ## Fases
 

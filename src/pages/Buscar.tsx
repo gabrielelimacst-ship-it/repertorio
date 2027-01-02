@@ -3,7 +3,7 @@ import { useDeferredValue, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { RegisterSheet, type Target } from "../components/RegisterSheet";
 import { Art } from "../components/Art";
-import { Cover, Sheet, Tabs } from "../components/ui";
+import { Cover, Head, Sheet, Tabs } from "../components/ui";
 import { WorkForm } from "../components/WorkForm";
 import { KINDS, matches, otherEditions } from "../domain/rules";
 import type { Entry, Kind } from "../domain/types";
@@ -35,7 +35,7 @@ export function Buscar() {
 
   return (
     <div className="page narrow">
-      <h1 className="page-title">{world ? `Buscar ${KIND[world].many}` : "Buscar"}</h1>
+      <Head title={world ? `Buscar ${KIND[world].many}` : "Buscar"} sub={world === "livro" ? "Comece pelo último que você leu." : world === "serie" ? "Comece pela última que você viu." : "Comece pelo último que você viu."} />
       <div className="search-bar"><Art n="buscar" /><input type="search" autoFocus={matchMedia("(pointer: fine)").matches} value={text} onChange={(e) => setText(e.target.value)} aria-label="Título" placeholder={kind === "livro" ? "Título, autor ou ISBN" : "Título em português ou no original"} /></div>
       {!world && <Tabs label="Categoria" value={kind} onChange={(k) => setParams({ em: k, ...(q && { q }) }, { replace: true })} options={KINDS.map((k) => [k, <><i className={`dot k-${k}`} /> {cap(KIND[k].many)}</>])} />}
 

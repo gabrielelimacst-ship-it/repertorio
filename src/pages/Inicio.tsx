@@ -5,7 +5,7 @@ import { RegisterSheet, type Target } from "../components/RegisterSheet";
 import { FilmStrip, SeasonBoard } from "../components/heroes";
 import { Shelf } from "../components/Shelf";
 import { Art } from "../components/Art";
-import { Cover, Empty, WorkCard, YearStepper } from "../components/ui";
+import { Cover, Empty, Head, WorkCard, YearStepper } from "../components/ui";
 import { experienceDate } from "../domain/rules";
 import { countByKind, goalProgress, inYear, monthly, summary, withoutMonth } from "../domain/stats";
 import type { Entry, Experience } from "../domain/types";
@@ -66,9 +66,9 @@ export function Inicio() {
   return (
     <>
       <section className="hero">
+        <Head title="Seu ano" sub="O que passou por você até aqui."><YearStepper year={year} onChange={setYear} /></Head>
         <div className="hero-head">
-          <YearStepper year={year} onChange={setYear} />
-          <h1>{kinds.map((k) => <span key={k}><b>{counts[k]}</b> {counts[k] === 1 ? KIND[k].one : KIND[k].many}</span>)}{extra && <span>{extra}</span>}</h1>
+          <p className="counts">{kinds.map((k) => <span key={k}><b>{counts[k]}</b> {counts[k] === 1 ? KIND[k].one : KIND[k].many}</span>)}{extra && <span>{extra}</span>}</p>
           {filled && <Link className="btn" to="/buscar">{searchLabel}</Link>}
         </div>
         <h2 className="goals-title">Metas do ano</h2>
@@ -87,7 +87,7 @@ export function Inicio() {
       </section>
       <div className="page blocks">
         {blocksOf(lib.profile.settings).map((b) => sections[b] && <section key={b} className={`block b-${b}`}><h2>{b === "andamento" && world ? WORLD[world].ongoing : BLOCKS[b]}{b === "ritmo" || b === "melhores" ? <small> em {year}</small> : null}</h2>{sections[b]}</section>)}
-        {!lib.entries.length && <Empty title="Três jeitos de começar"><p>{world === "livro" ? "Registre o último livro que leu, o que está lendo agora ou um que quer ler." : world ? `Registre ${world === "filme" ? "o último filme que viu" : "a última temporada que viu"}, guarde algo para ver depois ou só dê uma olhada na busca.` : "Registre a última coisa que você terminou, guarde algo que quer ver ou ler, ou só dê uma olhada nas buscas."}</p></Empty>}
+        {!lib.entries.length && <Empty title="Comece por um só"><p>{world === "livro" ? "O último livro que você leu já serve." : world === "filme" ? "O último filme que você viu já serve." : world === "serie" ? "A última série que você viu já serve." : "A última coisa que você viu ou leu já serve."} O resto entra quando der vontade.</p></Empty>}
       </div>
       {reg && <RegisterSheet target={reg.target} exp={reg.exp} season={reg.season} finish={!!reg.exp} onClose={() => setReg(undefined)} />}
     </>
