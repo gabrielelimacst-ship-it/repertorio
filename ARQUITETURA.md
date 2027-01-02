@@ -59,7 +59,7 @@ O rabisco é um gesto: aparece em volta do que a pessoa acabou de escolher e som
 
 Toda tela começa com o mesmo topo (`Head`: o dia, o título e uma frase). Cada bloco tem uma etiqueta pequena em maiúsculas. Filtros são etiquetas (`Pick`) numa linha
 que desliza, com os escolhidos na frente. No celular o menu flutua: uma cápsula com cinco guias e o Perfil num botão redondo. O Perfil é um menu e cada assunto abre numa janela, com endereço próprio (`#/…/perfil/criterios`). Editar meta, ver a tabela de um gráfico e confirmar antes de apagar também são janelas (`Sheet`).
-Categoria e ano são listas do próprio aparelho, no topo; o ano é o título do Início (`YearTitle`). Emoji acompanha a palavra, nunca fica no lugar dela. Seção sem conteúdo não aparece. Os blocos são folhas de papel sobre a mesa (`--table`), que só aparece nas frestas. Tela vazia sugere um primeiro passo pequeno.
+Categoria e ano são listas do próprio aparelho, no topo; o ano é o título do Início (`YearTitle`). Emoji acompanha a palavra, nunca fica no lugar dela. Seção sem conteúdo não aparece. Cada tela entra pelo lado para onde se vai (`.screen`, em `main.tsx`). Os blocos são folhas de papel sobre a mesa (`--table`), que só aparece nas frestas. Tela vazia sugere um primeiro passo pequeno.
 
 O registro abre no centro da tela, por cima de qualquer tela, e só exige a obra.
 

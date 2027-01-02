@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { StrictMode, type CSSProperties, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
@@ -47,6 +47,13 @@ function Shell({ world }: { world: WorldId }) {
   const { data, error, refetch, isFetching } = useLoadLibrary(), { pathname } = useLocation();
   const lib = useMemo(() => data && only(data, kind), [data, kind]);
   const how = useNavigationType();
+  // a tela entra pelo lado para onde se vai: guias na ordem do menu; uma obra ou lista aberta vem da direita; voltar vem da esquerda
+  const screen = pathname.startsWith("/perfil") ? "/perfil" : pathname; // os assuntos do Perfil são janelas, não telas
+  const [turn, setTurn] = useState({ screen, side: 0 });
+  if (turn.screen !== screen) {
+    const from = NAV.findIndex(([to]) => to === turn.screen), to = NAV.findIndex(([x]) => x === screen);
+    setTurn({ screen, side: how === "POP" ? -1 : from < 0 || to < 0 || to > from ? 1 : -1 });
+  }
   // tela nova começa no topo; ao voltar, o navegador devolve à posição em que você estava
   useEffect(() => { if (how !== "POP") scrollTo(0, 0); }, [pathname, how]);
   if (error && !data) return <main className="page"><h1 className="page-title">Não consegui abrir sua biblioteca</h1><p className="note bad">{error.message}</p><p><button className="btn" disabled={isFetching} onClick={() => refetch()}>Tentar de novo</button> <button className="link" onClick={() => supabase.auth.signOut()}>Sair</button></p></main>;
@@ -56,11 +63,11 @@ function Shell({ world }: { world: WorldId }) {
         {/* trocar de categoria mantém a guia; uma obra ou lista aberta é só daquela, então volta ao início */}
         <Pick label="Categoria" value={world} options={PLACES} onChange={(w) => { location.hash = w ? `#/${w}${pathname !== "/" && NAV.some(([to]) => to === pathname) ? pathname : ""}` : "#/"; }} />
         {NAV.map(([to, label, art]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `${art === "perfil" ? "nav-me" : art ? "nav-m" : "nav-top"}${isActive ? " active" : ""}`}>{art && <Art n={art === "livro" && kind ? kind : art} />}<span>{label}</span></NavLink>)}</nav>
-      <main>{data && lib ? <WholeLibraryContext value={data}><LibraryContext value={lib}><Routes>
+      <main>{data && lib ? <WholeLibraryContext value={data}><LibraryContext value={lib}><div key={screen} className="screen" style={{ "--side": turn.side } as CSSProperties}><Routes>
         <Route path="/" element={<Inicio />} /><Route path="/biblioteca" element={<Biblioteca />} /><Route path="/buscar" element={<Buscar />} /><Route path="/obra/:id" element={<Obra />} />
         <Route path="/diario" element={<Diario />} /><Route path="/listas" element={<Listas />} /><Route path="/listas/:id" element={<Lista />} /><Route path="/numeros" element={<Numeros />} />
         <Route path="/metas" element={<Metas />} /><Route path="/perfil" element={<Perfil />} /><Route path="/perfil/:part" element={<Perfil />} /><Route path="*" element={<Inicio />} />
-      </Routes></LibraryContext></WholeLibraryContext> : <p className="page muted" role="status">Abrindo sua biblioteca…</p>}</main>
+      </Routes></div></LibraryContext></WholeLibraryContext> : <p className="page muted" role="status">Abrindo sua biblioteca…</p>}</main>
     </div>
   );
 }

@@ -31,19 +31,23 @@ export function Entrada() {
   );
 }
 
-/** Deixa o rabisco aparecer em volta do desenho antes de trocar de tela. */
-function choose(e: MouseEvent<HTMLAnchorElement>) {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  e.preventDefault();
-  const { hash } = e.currentTarget;
-  scribble(e.currentTarget);
-  setTimeout(() => { location.hash = hash; }, 420);
+/** O rabisco aparece em volta do desenho, a entrada some e a categoria surge. */
+const SCRIBBLE = 300, FADE = 220;
+function Home() {
+  const [going, setGoing] = useState(false);
+  function go(e: MouseEvent<HTMLAnchorElement>, drawn: boolean) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+    const { hash } = e.currentTarget, wait = drawn ? SCRIBBLE : 0;
+    if (drawn) scribble(e.currentTarget);
+    setTimeout(() => setGoing(true), wait);
+    setTimeout(() => { location.hash = hash; }, wait + FADE);
+  }
+  return (
+    <main className={going ? "home out" : "home"}>
+      <h1 className="sr">Repertô: escolha livros, filmes ou séries</h1>
+      <nav className="rows" aria-label="Categorias">{(["livro", "filme", "serie"] as const).map((k) => <a key={k} href={`#/${WORLD_OF[k]}`} className="row" onClick={(e) => go(e, true)}><Art n={k} />{cap(KIND[k].many)}</a>)}</nav>
+      <footer className="home-foot"><a href="#/tudo" onClick={(e) => go(e, false)}>Ver tudo junto</a><a href="#/tudo/perfil" onClick={(e) => go(e, false)}>Perfil</a></footer>
+    </main>
+  );
 }
-
-const Home = () => (
-  <main className="home">
-    <h1 className="sr">Repertô: escolha livros, filmes ou séries</h1>
-    <nav className="rows" aria-label="Categorias">{(["livro", "filme", "serie"] as const).map((k) => <a key={k} href={`#/${WORLD_OF[k]}`} className="row" onClick={choose}><Art n={k} />{cap(KIND[k].many)}</a>)}</nav>
-    <footer className="home-foot"><a href="#/tudo">Ver tudo junto</a><a href="#/tudo/perfil">Perfil</a></footer>
-  </main>
-);
