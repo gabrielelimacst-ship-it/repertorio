@@ -47,11 +47,14 @@ export const matches = (haystack: (string | null | undefined)[], needle: string)
   return fold(needle).split(/\s+/).every((w) => h.includes(w));
 };
 
+/** mesmo título principal, sem contar subtítulo, acento ou maiúscula */
+export const sameTitle = (a: string, b: string) => mainTitle(a) === mainTitle(b);
+const mainTitle = (t: string) => fold(t.split(":")[0]).trim();
+
 /** Outras edições do mesmo livro que já estão na biblioteca (mesmo título principal e autor em comum). */
 export function otherEditions(entries: Entry[], book: { title: string; authors?: string[]; original_title?: string | null }, exceptId?: string): Entry[] {
-  const main = (t: string) => fold(t.split(":")[0]).trim();
   const authors = (book.authors ?? []).map(fold);
-  return entries.filter((e) => e.work.kind === "livro" && e.work_id !== exceptId && main(e.work.title) === main(book.title) &&
+  return entries.filter((e) => e.work.kind === "livro" && e.work_id !== exceptId && sameTitle(e.work.title, book.title) &&
     e.work.authors.some((a) => authors.includes(fold(a))));
 }
 
