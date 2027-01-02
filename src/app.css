@@ -146,3 +146,6 @@ a, img, svg { -webkit-user-drag: none; } a:has(img, .cover), button, summary, im
 .review-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 2px solid var(--ink); font-size: 18px; } .review-total small { font-weight: 420; color: var(--soft); margin-left: 6px; }
 @media (prefers-reduced-motion: no-preference) { .star-row .on { animation: star .28s cubic-bezier(.3, 1.6, .5, 1); } @keyframes star { 50% { scale: 1.35; rotate: -12deg; } } }
 .star-facts { max-width: 420px; margin: 6px 0; } .star-facts li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 15px; } .felt { font-weight: 620; }
+
+/* até onde você lembra da data */
+.when .tabs { align-self: start; } .when-row { display: flex; gap: 10px; } .when-row select { flex: 1; min-width: 0; }

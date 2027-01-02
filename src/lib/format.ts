@@ -1,4 +1,5 @@
-import type { Entry, Kind, Outcome, Status, Work } from "../domain/types";
+import { experienceDate, precisionOf } from "../domain/rules";
+import type { Entry, Kind, Outcome, Status, Work, Experience } from "../domain/types";
 
 export const KIND: Record<Kind, { one: string; many: string; fem: boolean; time: string }> = {
   filme: { one: "filme", many: "filmes", fem: false, time: "assistidos" },
@@ -44,6 +45,15 @@ export const longDate = (iso: string) => local(iso).toLocaleDateString("pt-BR", 
 export const shortDate = (iso: string) => local(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "").replace(" de ", " ");
 export const monthYear = (iso: string) => cap(local(iso).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
 export const weekday = (iso: string) => local(iso).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+/** Quando foi, com a precisão que a pessoa deu: "2019", "maio de 2019", "20 de março de 2026" ou "sem data". */
+export function whenLabel(e: Experience, long = false): string {
+  const d = experienceDate(e), p = precisionOf(e);
+  if (!d) return "sem data";
+  if (p === "ano") return d.slice(0, 4);
+  if (p === "mes") return long ? monthYear(d).toLowerCase() : `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+  return long ? longDate(d) : d.slice(0, 4) === today().slice(0, 4) ? shortDate(d) : `${shortDate(d)} ${d.slice(0, 4)}`;
+}
+export const MONTH_NAMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 export const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 export const duration = (min: number) => (min < 60 ? `${min} min` : `${num(Math.floor(min / 60))} h${min % 60 ? ` ${min % 60} min` : ""}`);

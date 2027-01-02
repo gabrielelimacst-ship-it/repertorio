@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { experienceScore } from "../domain/rules";
 import type { Completion } from "../domain/stats";
 import type { Work } from "../domain/types";
-import { KIND, score, shortDate } from "../lib/format";
+import { KIND, score, whenLabel } from "../lib/format";
 
 /** Espessura da lombada = tempo dedicado: páginas do livro, minutos do filme, total de episódios da série. */
 function thickness(w: Work) {
@@ -19,7 +19,7 @@ export function Shelf({ items, ghosts }: { items: Completion[]; ghosts: number }
         return (
           <li key={exp.id}>
             <Link to={`/obra/${entry.work_id}`} className={`spine k-${k}${repeat ? " repeat" : ""}`} style={{ width: thickness(entry.work), height: s == null ? 118 : 96 + s * 7 }}
-              title={`${entry.title} · ${date ? shortDate(date) : ""}${s == null ? "" : ` · nota ${score(s)}`}`} aria-label={`${entry.title}, ${KIND[k].one}${s == null ? "" : `, nota ${score(s)}`}`}>
+              title={`${entry.title} · ${whenLabel(exp)}${s == null ? "" : ` · nota ${score(s)}`}`} aria-label={`${entry.title}, ${KIND[k].one}${s == null ? "" : `, nota ${score(s)}`}`}>
               <span>{entry.title}</span>
             </Link>
           </li>

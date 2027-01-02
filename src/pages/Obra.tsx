@@ -6,11 +6,11 @@ import { Bars, ScoreLine } from "../components/charts";
 import { RegisterSheet } from "../components/RegisterSheet";
 import { Confirm, Cover, Empty, Icon, KindMark, Score, Sheet } from "../components/ui";
 import { WorkForm } from "../components/WorkForm";
-import { currentRating, experienceDate, experienceScore, isFinished, otherEditions, ratingValue } from "../domain/rules";
+import { currentRating, experienceDate, experienceScore, isFinished, otherEditions, ratingValue, timeOf } from "../domain/rules";
 import type { Entry, Experience } from "../domain/types";
 import { refreshWork } from "../lib/catalog";
 import { save, useAction, usePhotoUrls, useWholeLibrary } from "../lib/data";
-import { byline, duration, language, longDate, plural, score, shortDate, SOURCE, statusLabel, STATUSES } from "../lib/format";
+import { byline, cap, duration, language, longDate, plural, score, shortDate, SOURCE, statusLabel, STATUSES, whenLabel } from "../lib/format";
 import { targetOf } from "./Inicio";
 
 export function Obra() {
@@ -57,7 +57,7 @@ function Detail({ entry }: { entry: Entry }) {
           <p className="muted">{entry.genres.join(", ")}{entry.custom_genres && <span className="yours">seus gêneros</span>}</p></header>
 
         {rating && <section><h2>Sua nota</h2>
-          <div className="composition"><p className="big-score">{score(ratingValue(rating))}<small>{shortDate(rating.created_at)}{rating.manual_score != null && rating.weighted_score != null && `, dada por você. A média dos critérios é ${score(rating.weighted_score)}`}</small></p>
+          <div className="composition"><p className="big-score">{score(ratingValue(rating))}<small>{experienceDate(last) ? whenLabel(last, true) : "Sem data"}{rating.manual_score != null && rating.weighted_score != null && `, dada por você. A média dos critérios é ${score(rating.weighted_score)}`}</small></p>
             {rating.rating_scores.length > 0 && <Bars max={10} format={score} rows={[...rating.rating_scores].sort((a, b) => b.score - a.score).map((s) => ({ name: s.name, value: s.score, note: s.weight !== 1 ? `peso ${s.weight.toLocaleString("pt-BR")}` : undefined }))} />}</div>
           {rated.length > 1 && <><h3>De uma vez para outra</h3><ScoreLine points={rated.map((e) => ({ label: experienceDate(e)?.slice(0, 4) ?? "sem data", value: experienceScore(e)! }))} /></>}
         </section>}
@@ -110,13 +110,13 @@ const outcomeText = (e: Experience, i: number, kind: Entry["work"]["kind"]) => {
 };
 
 function HistoryItem({ exp: e, entry, onEdit }: { exp: Experience; entry: Entry; onEdit: () => void }) {
-  const date = experienceDate(e), nth = entry.experiences.filter(isFinished).indexOf(e);
+  const nth = entry.experiences.filter(isFinished).indexOf(e);
   const older = e.ratings.slice(0, -1);
   // livros avaliados com os critérios do Ninho aparecem como foram dados: em estrelas
   const now = currentRating(e), byStars = now?.rating_scores.some((r) => NINHO.includes(r.name)) ?? false;
   const felt = e.reaction ?? (byStars ? reactionFor(now!.weighted_score) : null);
   return (
-    <li><div className="history-head"><b>{date ? longDate(date) : "Sem data"}</b><span className="muted">{outcomeText(e, nth, entry.work.kind)}</span><Score value={experienceScore(e)} /><button type="button" className="link small" onClick={onEdit}>Editar</button></div>
+    <li><div className="history-head"><b>{cap(whenLabel(e, true))}</b><span className="muted">{outcomeText(e, nth, entry.work.kind)}</span><Score value={experienceScore(e)} /><button type="button" className="link small" onClick={onEdit}>Editar</button></div>
       {byStars && <ul className="star-facts">{now!.rating_scores.toSorted((a, b) => NINHO.indexOf(a.name) - NINHO.indexOf(b.name)).map((r) => <li key={r.criterion_id}><span>{r.name}</span><Stars value={r.score} /></li>)}</ul>}
       {felt && <p className="felt">{felt}</p>}
       <ExperienceBody exp={e} />
@@ -126,7 +126,7 @@ function HistoryItem({ exp: e, entry, onEdit }: { exp: Experience; entry: Entry;
 
 export function ExperienceBody({ exp: e }: { exp: Experience }) {
   const urls = usePhotoUrls(e.photos).data ?? [];
-  const meta = [e.started_on && e.finished_on && e.started_on !== e.finished_on && `começou em ${shortDate(e.started_on)}`, e.at_time?.slice(0, 5), e.company && `com ${e.company}`, e.place, e.platform, e.mood && `humor: ${e.mood.toLowerCase()}`].filter(Boolean);
+  const meta = [e.started_on && e.finished_on && e.started_on !== e.finished_on && `começou em ${shortDate(e.started_on)}`, timeOf(e), e.company && `com ${e.company}`, e.place, e.platform, e.mood && `humor: ${e.mood.toLowerCase()}`].filter(Boolean);
   return <>
     {meta.length > 0 && <p className="muted small">{meta.join(" · ")}</p>}
     {e.impressions && <p className="prose"><em>{e.impressions}</em></p>}

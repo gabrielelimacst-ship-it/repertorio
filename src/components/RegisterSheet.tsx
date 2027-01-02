@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { bookMode } from "../domain/bookmode";
-import { currentRating, experienceDate, isFinished, statusAfter, weightedScore } from "../domain/rules";
+import { currentRating, endOfPeriod, experienceDate, isFinished, precisionOf, PRECISION_MARK, statusAfter, timeOf, weightedScore, type Precision } from "../domain/rules";
 import type { Entry, Experience, Kind, Outcome, Season, Status } from "../domain/types";
 import { removePhotos, save, uploadPhoto, useAction, useBookStars, usePhotoUrls, useWholeLibrary, type RatingInput } from "../lib/data";
-import { outcomeLabel, score, statusLabel, STATUSES, today } from "../lib/format";
+import { MONTH_NAMES, outcomeLabel, score, statusLabel, STATUSES, today } from "../lib/format";
 import { BookReview } from "./BookReview";
 import { Confirm, Icon, Sheet, Tabs } from "./ui";
 
@@ -64,9 +64,12 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
   const [outcome, setOutcome] = useState<Outcome>(finish ? "concluida" : exp?.outcome ?? "concluida");
   const [scope, setScope] = useState<string>(String(exp ? exp.season_number ?? "" : season ?? ""));
   const [when, setWhen] = useState(finish ? today() : exp ? experienceDate(exp) ?? "" : today());
+  const known = exp && !finish ? experienceDate(exp) : null;
+  const [prec, setPrec] = useState<Precision | "nao">(exp && !finish ? (known ? precisionOf(exp) : "nao") : "dia");
+  const [year, setYear] = useState(known?.slice(0, 4) ?? ""), [month, setMonth] = useState(known && precisionOf(exp!) !== "ano" ? String(Number(known.slice(5, 7))) : "");
   const [started, setStarted] = useState(exp?.outcome === "em_andamento" && !finish ? "" : exp?.started_on ?? "");
   const [f, setF] = useState({
-    at_time: exp?.at_time?.slice(0, 5) ?? "", company: exp?.company ?? "", place: exp?.place ?? "", platform: exp?.platform ?? "", mood: exp?.mood ?? "",
+    at_time: exp ? timeOf(exp) : "", company: exp?.company ?? "", place: exp?.place ?? "", platform: exp?.platform ?? "", mood: exp?.mood ?? "",
     impressions: exp?.impressions ?? "", comments: exp?.comments ?? "", quotes: exp?.quotes.join("\n") ?? "",
   });
   const [scores, setScores] = useState<Record<string, number>>(() => Object.fromEntries(old?.rating_scores.map((s) => [s.criterion_id, s.score]) ?? []));
@@ -88,6 +91,10 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
   const read = kind === "livro";
   const stars = read && bookMode(lib.profile) === "estrelas";
   // como no Ninho: avalia-se o livro depois de terminar (ou largar), não no meio
+  // "estou lendo" só guarda o dia em que começou
+  const how = outcome === "em_andamento" && (prec === "mes" || prec === "ano") ? "dia" : prec;
+  const date = how === "nao" ? null : how === "dia" ? when || null : year && (how === "ano" || month) ? endOfPeriod(Number(year), how === "mes" ? Number(month) : null, today()) : null;
+  const thisYear = Number(today().slice(0, 4));
   const review = stars && (outcome !== "em_andamento" || Object.keys(scores).length > 0);
   const rate = (id: string, v: number | null) => { setRated(true); setScores(({ [id]: _, ...rest }) => (v == null ? rest : { ...rest, [id]: v })); };
   const preparing = useBookStars(read);
@@ -99,8 +106,8 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
       for (const file of files) uploaded.push(await uploadPhoto(file));
       const text = (s: string) => s.trim() || null;
       const row = {
-        season_number: seasonNumber, outcome, started_on: outcome === "em_andamento" ? when || null : started || null, finished_on: outcome === "em_andamento" ? null : when || null,
-        at_time: f.at_time || null, company: text(f.company), place: text(f.place), platform: text(f.platform), mood: text(f.mood),
+        season_number: seasonNumber, outcome, started_on: outcome === "em_andamento" ? date : started || null, finished_on: outcome === "em_andamento" ? null : date,
+        at_time: how === "mes" || how === "ano" ? PRECISION_MARK[how] : f.at_time || null, company: text(f.company), place: text(f.place), platform: text(f.platform), mood: text(f.mood),
         impressions: text(f.impressions), comments: text(f.comments), quotes: f.quotes.split("\n").map((q) => q.trim()).filter(Boolean), photos: [...photos, ...uploaded],
         // só vai quando há o que gravar
         ...(reaction !== (exp?.reaction ?? null) ? { reaction } : {}),
@@ -143,10 +150,14 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
               </select>
             </label>
           )}
-          <label className="field">{outcome === "em_andamento" ? "Comecei em" : outcome === "abandonada" ? "Larguei em" : kind === "filme" ? "Assisti em" : "Terminei em"}
-            <input type="date" value={when} max={today()} onChange={(e) => setWhen(e.target.value)} />
-            <button type="button" className="link small" onClick={() => setWhen(when ? "" : today())}>{when ? "Não lembro a data" : "Usar hoje"}</button>
-          </label>
+          <div className="field full when"><span id="quando">{outcome === "em_andamento" ? "Comecei em" : outcome === "abandonada" ? "Larguei em" : kind === "filme" ? "Assisti em" : "Terminei em"}</span>
+            <Tabs label="O que você lembra da data" value={how} onChange={setPrec} options={outcome === "em_andamento" ? [["dia", "Dia"], ["nao", "Não lembro"]] : [["dia", "Dia"], ["mes", "Mês"], ["ano", "Só o ano"], ["nao", "Não lembro"]]} />
+            {how === "dia" && <input type="date" required aria-labelledby="quando" value={when} max={today()} onChange={(e) => setWhen(e.target.value)} />}
+            {(how === "mes" || how === "ano") && <div className="when-row">
+              {how === "mes" && <select required aria-label="Mês" value={month} onChange={(e) => setMonth(e.target.value)}><option value="">Mês</option>{MONTH_NAMES.map((m, i) => <option key={m} value={i + 1} disabled={Number(year) === thisYear && i + 1 > Number(today().slice(5, 7))}>{m}</option>)}</select>}
+              <select required aria-label="Ano" value={year} onChange={(e) => { setYear(e.target.value); if (Number(e.target.value) === thisYear && Number(month) > Number(today().slice(5, 7))) setMonth(""); }}><option value="">Ano</option>{Array.from({ length: 100 }, (_, i) => thisYear - i).map((y) => <option key={y}>{y}</option>)}</select></div>}
+            {how === "nao" && <small className="muted">Fica no seu diário como “sem data” e não conta em nenhum ano.</small>}
+          </div>
         </div>
 
         {review && preparing && <p className="muted">Preparando as estrelas…</p>}
@@ -174,8 +185,8 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
               <input id="humor" value={f.mood} placeholder="ou escreva do seu jeito" onChange={(e) => setF({ ...f, mood: e.target.value })} />
             </div>
             {field("company", "Com quem")}{field("place", "Onde")}{field("platform", read ? "Formato" : "Plataforma", { placeholder: read ? "papel, Kindle, áudio…" : "cinema, streaming…" })}
-            {field("at_time", "Horário", { type: "time" })}
-            {outcome !== "em_andamento" && <label className="field">Comecei em<input type="date" value={started} max={when || today()} onChange={(e) => setStarted(e.target.value)} /></label>}
+            {(how === "dia" || how === "nao") && field("at_time", "Horário", { type: "time" })}
+            {outcome !== "em_andamento" && <label className="field">Comecei em<input type="date" value={started} max={date ?? today()} onChange={(e) => setStarted(e.target.value)} /></label>}
             <label className="field">Tags novas<input value={tags} list="tags" placeholder="separe por vírgula" onChange={(e) => setTags(e.target.value)} /></label>
             <datalist id="tags">{lib.tags.map((t) => <option key={t.id} value={t.name} />)}</datalist>
             <label className="field">Status da obra

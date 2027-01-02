@@ -1,4 +1,4 @@
-import { experienceDate, experienceScore, isFinished, KINDS } from "./rules";
+import { experienceDate, experienceScore, isFinished, KINDS, precisionOf } from "./rules";
 import type { Entry, Experience, Goal, Kind } from "./types";
 
 export interface Completion { entry: Entry; exp: Experience; date: string | null; repeat: boolean }
@@ -18,10 +18,14 @@ const firstPerWork = (cs: Completion[]) => {
 export const countByKind = (cs: Completion[]) =>
   Object.fromEntries(KINDS.map((k) => [k, firstPerWork(cs.filter((c) => c.entry.work.kind === k)).length])) as Record<Kind, number>;
 
+/** Quem só lembra o ano conta no ano, mas não entra em mês nenhum. */
+export const knowsMonth = (c: Completion) => c.date != null && precisionOf(c.exp) !== "ano";
+export const withoutMonth = (cs: Completion[]) => firstPerWork(cs).filter((c) => c.date && !knowsMonth(c)).length;
+
 /** Doze meses, por categoria; dentro do período, cada obra conta uma vez. */
 export function monthly(cs: Completion[]): Record<Kind, number>[] {
   const months = Array.from({ length: 12 }, () => ({ filme: 0, serie: 0, livro: 0 }));
-  for (const c of firstPerWork(cs)) if (c.date) months[Number(c.date.slice(5, 7)) - 1][c.entry.work.kind]++;
+  for (const c of firstPerWork(cs)) if (knowsMonth(c)) months[Number(c.date!.slice(5, 7)) - 1][c.entry.work.kind]++;
   return months;
 }
 
@@ -34,7 +38,7 @@ export function goalProgress(goal: Goal, all: Completion[], today: string): Goal
   const done = counted.length, remaining = Math.max(0, goal.target - done), now = Number(today.slice(0, 4));
   const left = goal.year > now ? 12 : goal.year < now ? 0 : 13 - Number(today.slice(5, 7));
   const months = Array<number>(12).fill(0);
-  for (const c of counted) months[Number(c.date!.slice(5, 7)) - 1]++;
+  for (const c of counted) if (knowsMonth(c)) months[Number(c.date!.slice(5, 7)) - 1]++;
   return { done, remaining, months, pct: Math.round((done / goal.target) * 100), perMonth: remaining && left ? remaining / left : null, repeats: year.filter((c) => c.repeat).length };
 }
 

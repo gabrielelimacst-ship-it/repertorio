@@ -4,7 +4,7 @@ import { Cover, Empty, Icon, KindMark, Score, Tabs, WorkCard } from "../componen
 import { experienceDate, KINDS, matches, people } from "../domain/rules";
 import type { Entry, Kind, Status } from "../domain/types";
 import { useLibrary } from "../lib/data";
-import { byline, cap, KIND, plural, shortDate, statusLabel, STATUSES, WORLD } from "../lib/format";
+import { byline, cap, KIND, plural, statusLabel, STATUSES, whenLabel, WORLD } from "../lib/format";
 
 import { useWorld } from "../lib/world";
 
@@ -62,7 +62,7 @@ export function Biblioteca() {
       </details>
       <p className="muted small" role="status">{plural(shown.length, "obra", "obras")}</p>
       {!shown.length && <Empty title="Nada com esses filtros" />}
-      {list ? <ul className="table-list">{shown.slice(0, limit).map((e) => <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} kind={e.work.kind} /><span className="grow"><b>{e.title}</b><small className="muted">{byline(e.work)}</small></span><KindMark kind={e.work.kind} /><span className="muted small hide-s">{statusLabel(e.status, e.work.kind)}</span><span className="muted small hide-s">{lastDate(e) && shortDate(lastDate(e))}</span><Score value={e.score} /></Link></li>)}</ul>
+      {list ? <ul className="table-list">{shown.slice(0, limit).map((e) => <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} kind={e.work.kind} /><span className="grow"><b>{e.title}</b><small className="muted">{byline(e.work)}</small></span><KindMark kind={e.work.kind} /><span className="muted small hide-s">{statusLabel(e.status, e.work.kind)}</span><span className="muted small hide-s">{lastDate(e) && whenLabel(e.experiences.findLast(experienceDate)!)}</span><Score value={e.score} /></Link></li>)}</ul>
         : <div className="grid">{shown.slice(0, limit).map((e) => <WorkCard key={e.work_id} entry={e} />)}</div>}
       {shown.length > limit && <button type="button" className="btn ghost" onClick={() => setLimit(limit + 120)}>Mostrar mais</button>}
     </div>

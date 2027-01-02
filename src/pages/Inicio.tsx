@@ -6,10 +6,10 @@ import { FilmStrip, SeasonBoard } from "../components/heroes";
 import { Shelf } from "../components/Shelf";
 import { Cover, Empty, WorkCard, YearStepper } from "../components/ui";
 import { experienceDate } from "../domain/rules";
-import { countByKind, goalProgress, inYear, monthly, summary } from "../domain/stats";
+import { countByKind, goalProgress, inYear, monthly, summary, withoutMonth } from "../domain/stats";
 import type { Activity, Entry, Experience } from "../domain/types";
 import { useLibrary } from "../lib/data";
-import { KIND, kindCount, MONTHS, score, shortDate, num, statusLabel, today, upTo1, WORLD } from "../lib/format";
+import { KIND, kindCount, MONTHS, score, shortDate, num, plural, statusLabel, today, upTo1, whenLabel, WORLD } from "../lib/format";
 import { useKinds, useWorld } from "../lib/world";
 
 export const BLOCKS = { andamento: "Em andamento", metas: "Metas do ano", ritmo: "Mês a mês", favoritos: "Favoritos", melhores: "Melhores notas", atividade: "Últimas atividades" };
@@ -37,7 +37,7 @@ const EMPTY = {
 function moments(list: Activity[]) {
   return [...Map.groupBy(list, (a) => `${a.work_id} ${a.created_at}`).values()].map((g) => {
     const main = g.find((a) => a.verb === "registrou") ?? g.find((a) => a.verb !== "avaliou"), note = g.find((a) => a.verb === "avaliou");
-    return { ...g[0], texts: (e: Entry) => [main, note].flatMap((a) => (a ? activityText(a, e) : [])).join(", ").replace(", Nota", ", nota") };
+    return { ...g[0], exp: (g.find((a) => a.verb === "registrou")?.payload as { experiencia?: string } | undefined)?.experiencia, texts: (e: Entry) => [main, note].flatMap((a) => (a ? activityText(a, e) : [])).join(", ").replace(", Nota", ", nota") };
   });
 }
 
@@ -81,11 +81,11 @@ export function Inicio() {
         {!goals.length && <p className="muted">Nenhuma meta para {year}. <Link to="/metas">Definir uma</Link>, se quiser.</p>}
       </div>
     ),
-    ritmo: items.length > 0 && <Columns labels={MONTHS.map((m) => m[0].toUpperCase())} names={MONTHS} data={monthly(items)} kinds={kinds} />,
+    ritmo: items.length > 0 && <><Columns labels={MONTHS.map((m) => m[0].toUpperCase())} names={MONTHS} data={monthly(items)} kinds={kinds} />{withoutMonth(items) > 0 && <p className="muted small">{plural(withoutMonth(items), "obra está", "obras estão")} só com o ano e não {withoutMonth(items) === 1 ? "aparece" : "aparecem"} em nenhum mês.</p>}</>,
     favoritos: favorites.length > 0 && <div className="row-scroll">{favorites.map((e) => <WorkCard key={e.work_id} entry={e} />)}</div>,
     melhores: best.length > 0 && <div className="row-scroll">{best.map((e) => <WorkCard key={e.work_id} entry={e} />)}</div>,
     atividade: lib.activities.length > 0 && (
-      <ul className="activity">{moments(lib.activities).slice(0, 6).map((a) => { const e = lib.byId.get(a.work_id ?? ""); return e && <li key={a.id}><time className="muted small">{shortDate(new Date(a.created_at).toLocaleDateString("sv"))}</time><Link to={`/obra/${e.work_id}`}>{e.title}</Link><span className="muted">{a.texts(e)}</span></li>; })}</ul>
+      <ul className="activity">{moments(lib.activities).slice(0, 6).map((a) => { const e = lib.byId.get(a.work_id ?? ""); const x = e?.experiences.find((x) => x.id === a.exp); return e && <li key={a.id}><time className="muted small">{x ? whenLabel(x) : shortDate(new Date(a.created_at).toLocaleDateString("sv"))}</time><Link to={`/obra/${e.work_id}`}>{e.title}</Link><span className="muted">{a.texts(e)}</span></li>; })}</ul>
     ),
   };
 

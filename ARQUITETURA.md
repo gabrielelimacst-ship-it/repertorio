@@ -19,6 +19,7 @@ obra      sua relação    cada vez que    cada nota    cada critério
 | Só a função `catalogo` escreve em obras importadas | Esconde as chaves e impede que alguém altere a ficha de um filme para todos. |
 | Personalizações em colunas próprias (`custom_*`) | Atualizar do catálogo não tem como apagá-las. |
 | Notas só podem ser inseridas | Reavaliar cria outra linha. A média é calculada no banco, e o peso é copiado: mudar um critério hoje não reescreve a nota de ontem. |
+| A data pode ser só o mês ou só o ano | A linha guarda o último dia do período e uma marca nos segundos de `at_time` (00:00:01 = mês, 00:00:02 = ano), porque sem dia não há horário. Só o ano conta no ano e nas metas, mas em nenhum mês. Ler sempre por `precisionOf` e `timeOf`. |
 | Livros têm dois jeitos de avaliar | Estrelas (do Ninho: 5 critérios, análise e reação) ou barras de 0 a 10. Cada estrela vale 2 pontos, então a nota continua comparável. Trocar só guarda e traz critérios; não muda notas. |
 | ISBN diferente = outra obra | Edições não se misturam. O app avisa quando você já tem outra. |
 | Listas e coleções na mesma tabela, separadas por `type` | Os campos são idênticos; muda a apresentação. É o único ponto em que o modelo difere do pedido de entidades separadas. |

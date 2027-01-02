@@ -11,6 +11,23 @@ export function weightedScore(items: { weight: number; score: number | null | un
 export const ratingValue = (r: Rating) => r.manual_score ?? r.weighted_score;
 export const currentRating = (e: Experience): Rating | undefined => e.ratings[e.ratings.length - 1];
 export const experienceScore = (e: Experience) => { const r = currentRating(e); return r ? ratingValue(r) : null; };
+/**
+ * Até onde a pessoa lembra da data. Sem dia não existe horário, então os segundos do campo de horário dizem a precisão:
+ * 00:00:01 = só mês e ano, 00:00:02 = só o ano. Assim a informação viaja na mesma linha, sem outra coluna.
+ * A data guardada é o último dia do período (ou hoje, se ele ainda não acabou) e nunca é mostrada como dia.
+ */
+export type Precision = "dia" | "mes" | "ano";
+export const PRECISION_MARK = { dia: null, mes: "00:00:01", ano: "00:00:02" } as const;
+export const precisionOf = (e: Pick<Experience, "at_time" | "finished_on">): Precision =>
+  !e.finished_on ? "dia" : e.at_time === PRECISION_MARK.ano ? "ano" : e.at_time === PRECISION_MARK.mes ? "mes" : "dia";
+/** horário de verdade, sem confundir com a marca de precisão */
+export const timeOf = (e: Experience) => (precisionOf(e) === "dia" ? e.at_time?.slice(0, 5) ?? "" : "");
+/** último dia do mês ou do ano, sem passar de hoje */
+export function endOfPeriod(year: number, month: number | null, today: string): string {
+  const m = month ?? 12, last = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  const end = `${year}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
+  return end > today ? today : end;
+}
 export const experienceDate = (e: Experience) => e.finished_on ?? e.started_on;
 
 /** Sem data vem primeiro: "não lembro quando" é tratado como o registro mais antigo. */
