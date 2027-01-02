@@ -7,24 +7,16 @@ import { Shelf } from "../components/Shelf";
 import { Cover, Empty, WorkCard, YearStepper } from "../components/ui";
 import { experienceDate } from "../domain/rules";
 import { countByKind, goalProgress, inYear, monthly, summary, withoutMonth } from "../domain/stats";
-import type { Activity, Entry, Experience } from "../domain/types";
+import type { Entry, Experience } from "../domain/types";
 import { useLibrary } from "../lib/data";
-import { KIND, kindCount, MONTHS, score, shortDate, num, plural, statusLabel, today, upTo1, whenLabel, WORLD } from "../lib/format";
+import { KIND, kindCount, MONTHS, shortDate, num, plural, statusLabel, today, upTo1, WORLD } from "../lib/format";
 import { useKinds, useWorld } from "../lib/world";
 
-export const BLOCKS = { andamento: "Em andamento", metas: "Metas do ano", ritmo: "Mês a mês", favoritos: "Favoritos", melhores: "Melhores notas", atividade: "Últimas atividades" };
+export const BLOCKS = { andamento: "Em andamento", ritmo: "Mês a mês", favoritos: "Favoritos", melhores: "Melhores notas" };
 export type Block = keyof typeof BLOCKS;
 export const blocksOf = (s: { inicio?: string[] }) => (s.inicio?.filter((b) => b in BLOCKS) as Block[] | undefined) ?? (Object.keys(BLOCKS) as Block[]);
 
 export const targetOf = (e: Entry): Target => ({ work_id: e.work_id, title: e.title, kind: e.work.kind, seasons: e.work.seasons, entry: e });
-
-function activityText(a: Activity, e: Entry | undefined) {
-  const p = a.payload as { para?: Entry["status"]; status?: Entry["status"]; resultado?: Experience["outcome"]; temporada?: number; nota?: number };
-  if (a.verb === "avaliou") return `Nota ${score(p.nota)}`;
-  if (a.verb === "registrou") return `${p.resultado === "em_andamento" ? "Começou" : p.resultado === "abandonada" ? "Largou" : e?.work.kind === "filme" ? "Assistiu" : e?.work.kind === "livro" ? "Leu" : "Terminou"}${p.temporada ? ` a temporada ${p.temporada}` : ""}`;
-  if (a.verb === "adicionou") return "Entrou na biblioteca";
-  return p.para && e ? `Agora: ${statusLabel(p.para, e.work.kind).toLowerCase()}` : "Mudou de status";
-}
 
 const EMPTY = {
   filme: ["O rolo ainda está em branco. Cada filme que você assistir vira um quadro aqui.", "Nenhum filme em {ano} ainda."],
@@ -32,14 +24,6 @@ const EMPTY = {
   livro: ["Sua estante começa vazia. Cada livro que você terminar vira uma lombada aqui.", "Nenhum livro terminado em {ano} ainda."],
   tudo: ["Sua estante começa vazia. Cada filme, série ou livro que você terminar vira uma lombada aqui.", "Nada terminado em {ano} ainda."],
 };
-
-/** Um registro gera várias atividades (entrou, mudou de status, avaliou) na mesma transação: aqui viram uma linha só. */
-function moments(list: Activity[]) {
-  return [...Map.groupBy(list, (a) => `${a.work_id} ${a.created_at}`).values()].map((g) => {
-    const main = g.find((a) => a.verb === "registrou") ?? g.find((a) => a.verb !== "avaliou"), note = g.find((a) => a.verb === "avaliou");
-    return { ...g[0], exp: (g.find((a) => a.verb === "registrou")?.payload as { experiencia?: string } | undefined)?.experiencia, texts: (e: Entry) => [main, note].flatMap((a) => (a ? activityText(a, e) : [])).join(", ").replace(", Nota", ", nota") };
-  });
-}
 
 export function Inicio() {
   const lib = useLibrary(), world = useWorld(), kinds = useKinds();
@@ -62,6 +46,8 @@ export function Inicio() {
   const registerSeason = (e: Entry, season?: number) => setReg({ target: targetOf(e), season, exp: e.experiences.findLast((x) => x.outcome === "em_andamento" && x.season_number === season) });
   const filled = world === "serie" ? board.length > 0 : items.length + ghosts > 0;
 
+  const searchLabel = world ? `Buscar ${KIND[world].many}` : "Procurar uma obra";
+
   const sections: Record<Block, React.ReactNode> = {
     andamento: world !== "serie" && ongoing.length > 0 && (
       <ul className="ongoing">{ongoing.map((e) => {
@@ -71,22 +57,9 @@ export function Inicio() {
             <button type="button" className="btn small ghost" onClick={() => setReg({ target: targetOf(e), exp })}>{exp ? (e.work.kind === "filme" ? "Assisti até o fim" : "Terminei") : "Registrar"}</button></div></li>;
       })}</ul>
     ),
-    metas: (
-      <div className="goals">
-        {goals.map(({ g, p }) => (
-          <Link to="/metas" key={g.kind} className="goal"><span><b>{p.done}</b> de {kindCount(g.target, g.kind)}</span>
-            <span className={`meter k-${g.kind}`} role="img" aria-label={`${p.pct}%`}><i style={{ width: `${Math.min(100, p.pct)}%` }} /></span>
-            <small className="muted">{p.remaining === 0 ? "Meta cumprida" : p.perMonth == null ? `Fechou em ${p.pct}%` : `Faltam ${p.remaining}, cerca de ${upTo1(p.perMonth)} por mês`}</small></Link>
-        ))}
-        {!goals.length && <p className="muted">Nenhuma meta para {year}. <Link to="/metas">Definir uma</Link>, se quiser.</p>}
-      </div>
-    ),
     ritmo: items.length > 0 && <><Columns labels={MONTHS.map((m) => m[0].toUpperCase())} names={MONTHS} data={monthly(items)} kinds={kinds} />{withoutMonth(items) > 0 && <p className="muted small">{plural(withoutMonth(items), "obra está", "obras estão")} só com o ano e não {withoutMonth(items) === 1 ? "aparece" : "aparecem"} em nenhum mês.</p>}</>,
     favoritos: favorites.length > 0 && <div className="row-scroll">{favorites.map((e) => <WorkCard key={e.work_id} entry={e} />)}</div>,
     melhores: best.length > 0 && <div className="row-scroll">{best.map((e) => <WorkCard key={e.work_id} entry={e} />)}</div>,
-    atividade: lib.activities.length > 0 && (
-      <ul className="activity">{moments(lib.activities).slice(0, 6).map((a) => { const e = lib.byId.get(a.work_id ?? ""); const x = e?.experiences.find((x) => x.id === a.exp); return e && <li key={a.id}><time className="muted small">{x ? whenLabel(x) : shortDate(new Date(a.created_at).toLocaleDateString("sv"))}</time><Link to={`/obra/${e.work_id}`}>{e.title}</Link><span className="muted">{a.texts(e)}</span></li>; })}</ul>
-    ),
   };
 
   return (
@@ -95,8 +68,18 @@ export function Inicio() {
         <div className="hero-head">
           <YearStepper year={year} onChange={setYear} />
           <h1>{kinds.map((k) => <span key={k}><b>{counts[k]}</b> {counts[k] === 1 ? KIND[k].one : KIND[k].many}</span>)}{extra && <span>{extra}</span>}</h1>
+          {filled && <Link className="btn light" to="/buscar">{searchLabel}</Link>}
         </div>
-        {filled ? world === "filme" ? <FilmStrip items={items} empty={ghosts} /> : world === "serie" ? <SeasonBoard entries={board} onRegister={registerSeason} /> : <Shelf items={items} ghosts={ghosts} /> : <div className="shelf-empty"><p>{EMPTY[world ?? "tudo"][lib.entries.length ? 1 : 0].replace("{ano}", String(year))}</p><Link className="btn light" to="/buscar">{world ? `Buscar ${KIND[world].many}` : "Procurar uma obra"}</Link></div>}
+        <h2 className="goals-title">Metas do ano</h2>
+        <div className="goals">
+          {goals.map(({ g, p }) => (
+            <Link to="/metas" key={g.kind} className="goal"><span><b>{p.done}</b> de {kindCount(g.target, g.kind)}</span>
+              <span className={`meter k-${g.kind}`} role="img" aria-label={`${p.pct}%`}><i style={{ width: `${Math.min(100, p.pct)}%` }} /></span>
+              <small className="muted">{p.remaining === 0 ? "Meta cumprida" : p.perMonth == null ? `Fechou em ${p.pct}%` : `Faltam ${p.remaining}, cerca de ${upTo1(p.perMonth)} por mês`}</small></Link>
+          ))}
+          {!goals.length && <p className="muted">Nenhuma meta para {year}. <Link to="/metas">Definir uma</Link>, se quiser.</p>}
+        </div>
+        {filled ? world === "filme" ? <FilmStrip items={items} empty={ghosts} /> : world === "serie" ? <SeasonBoard entries={board} onRegister={registerSeason} /> : <Shelf items={items} ghosts={ghosts} /> : <div className="shelf-empty"><p>{EMPTY[world ?? "tudo"][lib.entries.length ? 1 : 0].replace("{ano}", String(year))}</p><Link className="btn light" to="/buscar">{searchLabel}</Link></div>}
         {items.length > 0 && (!world || world === "livro") && <div className="hero-foot">{!world && <Legend />}<p>Quanto mais alta a lombada, maior a nota. Quanto mais larga, mais tempo.{ghosts > 0 && " Os contornos são o que falta para as metas."}</p></div>}
       </section>
       <div className="page blocks">

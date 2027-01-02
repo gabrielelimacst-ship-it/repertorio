@@ -3,8 +3,7 @@ import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, useSyncE
 import { createRoot } from "react-dom/client";
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
-import "@fontsource-variable/sofia-sans";
-import "@fontsource-variable/sofia-sans-extra-condensed";
+import "@fontsource-variable/montserrat";
 import "./app.css";
 import { Icon, type IconName } from "./components/ui";
 import { LibraryContext, ToastContext, useLoadLibrary, WholeLibraryContext } from "./lib/data";
