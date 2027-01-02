@@ -6,6 +6,7 @@ import { KINDS } from "../domain/rules";
 import type { Criterion, Kind } from "../domain/types";
 import { save, useAction, useBookStars, useWholeLibrary } from "../lib/data";
 import { cap, KIND, today } from "../lib/format";
+import { goBack, hasPrevious } from "../lib/trail";
 import { supabase } from "../lib/supabase";
 import { useWorld } from "../lib/world";
 import { BLOCK_EMOJI, BLOCKS, blocksOf, type Block } from "./Inicio";
@@ -41,7 +42,7 @@ export function Perfil() {
 
   const screen = part && part in PARTS ? (part as Part) : undefined;
   const popup = screen && (
-    <Sheet title={PARTS[screen][0]} onClose={() => nav("/perfil", { replace: true })}>
+    <Sheet title={PARTS[screen][0]} onClose={() => { if (hasPrevious()) goBack(); else nav("/perfil", { replace: true }); }}>
       <p className="muted">{PARTS[screen][1]}</p>
       {screen === "conta" && <section className="block"><label className="field">Nome<input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() !== lib.profile.display_name && profile.run({ id: lib.profile.id, display_name: name.trim() })} /></label>
         <div className="field"><span>Aparência</span><Tabs label="Aparência" value={theme} onChange={applyTheme} options={[["auto", "Do aparelho"], ["light", "Clara"], ["dark", "Escura"]]} /></div></section>}

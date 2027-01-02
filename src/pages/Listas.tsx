@@ -59,7 +59,6 @@ export function Lista() {
   const rows = sortCuration(c, (w) => lib.byId.get(w)), organizing = mode === "organizar", others = c.curation_items.length - rows.length, noted = rows.find((r) => r.entry.work_id === note);
   return (
     <div className="page">
-      <Link to="/listas" className="back"><Icon n="esq" /> Listas e coleções</Link>
       <h1 className="page-title">{c.name}</h1>
       {c.description && <p className="lead">{c.description}</p>}
       {c.tags.length > 0 && <p className="chips">{c.tags.map((t) => <span key={t} className="chip">{t}</span>)}</p>}

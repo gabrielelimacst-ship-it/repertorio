@@ -8,8 +8,8 @@ import "./app.css";
 import { Art, Logo, type ArtName } from "./components/Art";
 import { Icon, Pick } from "./components/ui";
 import { LibraryContext, ToastContext, useLoadLibrary, WholeLibraryContext } from "./lib/data";
-import { listenForChoices } from "./lib/rabisco";
 import { keepSteady } from "./lib/steady";
+import { goBack, notePlace } from "./lib/trail";
 import { configured, supabase } from "./lib/supabase";
 import { KIND_EMOJI, WORLD } from "./lib/format";
 import { only, WorldContext, worldFromHash, WORLDS, type WorldId } from "./lib/world";
@@ -44,9 +44,10 @@ const PLACES: [string, string][] = [...(["livros", "filmes", "series"] as const)
 
 function Shell({ world }: { world: WorldId }) {
   const kind = WORLDS[world];
-  const { data, error, refetch, isFetching } = useLoadLibrary(), { pathname } = useLocation();
+  const { data, error, refetch, isFetching } = useLoadLibrary(), { pathname, key } = useLocation();
   const lib = useMemo(() => data && only(data, kind), [data, kind]);
   const how = useNavigationType();
+  useEffect(() => notePlace(how === "REPLACE"), [key, how]);
   // a tela entra pelo lado para onde se vai: guias na ordem do menu; uma obra ou lista aberta vem da direita; voltar vem da esquerda
   const screen = pathname.startsWith("/perfil") ? "/perfil" : pathname; // os assuntos do Perfil são janelas, não telas
   const [turn, setTurn] = useState({ screen, side: 0 });
@@ -59,7 +60,7 @@ function Shell({ world }: { world: WorldId }) {
   if (error && !data) return <main className="page"><h1 className="page-title">Não consegui abrir sua biblioteca</h1><p className="note bad">{error.message}</p><p><button className="btn" disabled={isFetching} onClick={() => refetch()}>Tentar de novo</button> <button className="link" onClick={() => supabase.auth.signOut()}>Sair</button></p></main>;
   return (
     <div className={`world w-${world}`}><div className="edge" aria-hidden="true" />
-      <nav className="nav" aria-label="Principal"><a href="#/" className="brand" aria-label="Voltar à abertura"><Icon n="esq" /><Logo /></a>
+      <nav className="nav" aria-label="Principal"><button type="button" className="round go-back" aria-label="Voltar para a tela anterior" onClick={goBack}><Icon n="esq" /></button><a href="#/" className="brand" aria-label="Tela de abertura"><Logo /></a>
         {/* trocar de categoria mantém a guia; uma obra ou lista aberta é só daquela, então volta ao início */}
         <Pick label="Categoria" value={world} options={PLACES} onChange={(w) => { location.hash = w ? `#/${w}${pathname !== "/" && NAV.some(([to]) => to === pathname) ? pathname : ""}` : "#/"; }} />
         {NAV.map(([to, label, art]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `${art === "perfil" ? "nav-me" : art ? "nav-m" : "nav-top"}${isActive ? " active" : ""}`}>{art && <Art n={art === "livro" && kind ? kind : art} />}<span>{label}</span></NavLink>)}</nav>
@@ -93,7 +94,6 @@ function App() {
 }
 
 keepSteady();
-listenForChoices();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>{configured ? <QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider> : <FaltaConfigurar />}</StrictMode>,
 );

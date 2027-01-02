@@ -55,11 +55,11 @@ O banco não muda: cada ambiente é um filtro sobre a mesma biblioteca (`src/lib
 Dentro de cada um: Início (a estante e as metas do ano) · Biblioteca · Buscar · Diário · Listas e coleções · Números · Metas · Perfil · página da obra.
 Visual: **preto é do app, vermelho é seu.** Papel branco, tinta `#161514`, mesa `#DADCDA` e a caneta `#C41A29` (`#FF5A5F` sobre preto) só no que a pessoa
 escolheu, notou ou marcou. Roboto Serif estreita nos títulos. Escala: título 30, seção 20, texto 15, apoio 13, campos 16 (abaixo disso o iPhone dá zoom), traços de 1px.
-O rabisco é um gesto: aparece em volta do que a pessoa acabou de escolher e some (`src/lib/rabisco.ts`); o que fica marcado é tinta cheia com um traço fino. Nada passa por cima das capas. Os desenhos ficam em `src/brand/` e a fonte é o livro da marca ("Repertô: nova identidade"); `inicio.svg` e `listas.svg` não vêm dele, foram feitos para a barra.
+O que foi escolhido fica em tinta cheia com um traço fino. Nada passa por cima das capas. Os desenhos ficam em `src/brand/` e a fonte é o livro da marca ("Repertô: nova identidade"); `inicio.svg` e `listas.svg` não vêm dele, foram feitos para a barra.
 
 Toda tela começa com o mesmo topo (`Head`: o dia, o título e uma frase). Cada bloco tem uma etiqueta pequena em maiúsculas. Filtros são etiquetas (`Pick`) numa linha
 que desliza, com os escolhidos na frente. No celular o menu flutua: uma cápsula com cinco guias e o Perfil num botão redondo. O Perfil é um menu e cada assunto abre numa janela, com endereço próprio (`#/…/perfil/criterios`). Editar meta, ver a tabela de um gráfico e confirmar antes de apagar também são janelas (`Sheet`).
-Categoria e ano são listas do próprio aparelho, no topo; o ano é o título do Início (`YearTitle`). Emoji acompanha a palavra, nunca fica no lugar dela. Seção sem conteúdo não aparece. Cada tela entra pelo lado para onde se vai (`.screen`, em `main.tsx`). Os blocos são folhas de papel sobre a mesa (`--table`), que só aparece nas frestas. Tela vazia sugere um primeiro passo pequeno.
+Categoria e ano são listas do próprio aparelho, no topo; o ano é o título do Início (`YearTitle`). Emoji acompanha a palavra, nunca fica no lugar dela. Seção sem conteúdo não aparece. O botão de voltar leva à tela anterior, mesmo entre categorias (`lib/trail.ts`). Cada tela entra pelo lado para onde se vai (`.screen`, em `main.tsx`). Os blocos são folhas de papel sobre a mesa (`--table`), que só aparece nas frestas. Tela vazia sugere um primeiro passo pequeno.
 
 O registro abre no centro da tela, por cima de qualquer tela, e só exige a obra.
 

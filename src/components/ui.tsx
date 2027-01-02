@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import type { Entry, Kind } from "../domain/types";
 import { byline, cap, KIND, score, todayLabel } from "../lib/format";
-import { scribble } from "../lib/rabisco";
 import { useWorld } from "../lib/world";
 import { Art } from "./Art";
 
@@ -25,7 +24,7 @@ export const Head = ({ title, sub, children }: { title: ReactNode; sub: string; 
 export function Pick({ label, value, options, onChange, any, disabled }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void; any?: string; disabled?: boolean }) {
   return (
     <label className={any != null && value ? "chip pick on" : "chip pick"}><span>{options.find(([v]) => v === value)?.[1] ?? any ?? label}</span><Icon n="baixo" />
-      <select aria-label={label} value={value} disabled={disabled} onChange={(e) => { onChange(e.target.value); scribble(e.currentTarget.parentElement!); }}>{any != null && <option value="">{any === label ? "Tanto faz" : any}</option>}{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+      <select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>{any != null && <option value="">{any === label ? "Tanto faz" : any}</option>}{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
   );
 }
 
