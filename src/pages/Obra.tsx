@@ -4,6 +4,7 @@ import { NINHO, reactionFor } from "../domain/bookmode";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Bars, ScoreLine } from "../components/charts";
 import { RegisterSheet } from "../components/RegisterSheet";
+import { ShareSheet } from "../components/ShareSheet";
 import { Confirm, Cover, Empty, Icon, KindMark, Score, Sheet } from "../components/ui";
 import { WorkForm } from "../components/WorkForm";
 import { currentRating, experienceDate, experienceScore, isFinished, otherEditions, ratingValue, timeOf } from "../domain/rules";
@@ -24,7 +25,7 @@ type Reg = { exp?: Experience; season?: number; finish?: boolean };
 
 function Detail({ entry }: { entry: Entry }) {
   const lib = useWholeLibrary(), nav = useNavigate(), w = entry.work, kind = w.kind;
-  const [reg, setReg] = useState<Reg>(), [sheet, setSheet] = useState<"personalizar" | "listas" | "editar">(), [tag, setTag] = useState("");
+  const [reg, setReg] = useState<Reg>(), [share, setShare] = useState<Experience>(), [sheet, setSheet] = useState<"personalizar" | "listas" | "editar">(), [tag, setTag] = useState("");
   const update = useAction((patch: Parameters<typeof save.userWork>[1]) => save.userWork(entry.work_id, patch));
   const refresh = useAction(() => refreshWork(entry.work_id), "Informações do catálogo atualizadas. O que é seu ficou como estava.");
   const remove = useAction(async () => { await save.removeWork(entry); return true; }, "Obra retirada da biblioteca.");
@@ -33,6 +34,7 @@ function Detail({ entry }: { entry: Entry }) {
   const ongoing = entry.experiences.findLast((e) => e.outcome === "em_andamento");
   const rated = entry.experiences.filter((e) => e.season_number == null && experienceScore(e) != null);
   const last = rated[rated.length - 1], rating = last && currentRating(last);
+  const toShow = entry.experiences.findLast(shareable);
   const editions = kind === "livro" ? otherEditions(lib.entries, w, entry.work_id) : [];
   const inLists = lib.curations.filter((c) => c.curation_items.some((i) => i.work_id === entry.work_id));
   const facts: [string, React.ReactNode][] = ([
@@ -54,7 +56,8 @@ function Detail({ entry }: { entry: Entry }) {
 
       <div className="obra-main">
         <header><KindMark kind={kind} /><h1>{entry.title}</h1><p className="lead">{byline(w)}</p>
-          <p className="muted">{entry.genres.join(", ")}{entry.custom_genres && <span className="yours">seus gêneros</span>}</p></header>
+          <p className="muted">{entry.genres.join(", ")}{entry.custom_genres && <span className="yours">seus gêneros</span>}</p>
+          {toShow && <button type="button" className="btn small ghost share" onClick={() => setShare(toShow)}><Icon n="enviar" /> Compartilhar</button>}</header>
 
         {rating && <section><h2>Sua nota</h2>
           <div className="composition"><p className="big-score">{score(ratingValue(rating))}<small>{experienceDate(last) ? whenLabel(last, true) : "Sem data"}{rating.manual_score != null && rating.weighted_score != null && `, dada por você. A média dos critérios é ${score(rating.weighted_score)}`}</small></p>
@@ -63,7 +66,7 @@ function Detail({ entry }: { entry: Entry }) {
         </section>}
 
         <section><h2>Suas experiências</h2>
-          {entry.experiences.length ? <ol className="history">{[...entry.experiences].reverse().map((e) => <HistoryItem key={e.id} exp={e} entry={entry} onEdit={() => setReg({ exp: e })} />)}</ol>
+          {entry.experiences.length ? <ol className="history">{[...entry.experiences].reverse().map((e) => <HistoryItem key={e.id} exp={e} entry={entry} onEdit={() => setReg({ exp: e })} onShare={() => setShare(e)} />)}</ol>
             : <p className="muted">Nada registrado ainda. Mudar o status não cria um registro: use “Registrar” para guardar quando e como foi.</p>}
         </section>
 
@@ -96,6 +99,7 @@ function Detail({ entry }: { entry: Entry }) {
       </div>
 
       {reg && <RegisterSheet target={targetOf(entry)} {...reg} onClose={() => setReg(undefined)} />}
+      {share && <ShareSheet entry={entry} exp={share} onClose={() => setShare(undefined)} />}
       {sheet === "personalizar" && <Customize entry={entry} onClose={() => setSheet(undefined)} />}
       {sheet === "editar" && <WorkForm work={w} onClose={() => setSheet(undefined)} onSaved={() => setSheet(undefined)} />}
       {sheet === "listas" && <PickLists entry={entry} onClose={() => setSheet(undefined)} />}
@@ -109,14 +113,17 @@ const outcomeText = (e: Experience, i: number, kind: Entry["work"]["kind"]) => {
   return part + (e.outcome === "concluida" ? "terminou" : e.outcome === "em_andamento" ? "em andamento" : "largou");
 };
 
-function HistoryItem({ exp: e, entry, onEdit }: { exp: Experience; entry: Entry; onEdit: () => void }) {
+/** Vira cartão o que terminou, foi largado ou já tem nota. */
+const shareable = (e: Experience) => e.outcome !== "em_andamento" || experienceScore(e) != null;
+
+function HistoryItem({ exp: e, entry, onEdit, onShare }: { exp: Experience; entry: Entry; onEdit: () => void; onShare: () => void }) {
   const nth = entry.experiences.filter(isFinished).indexOf(e);
   const older = e.ratings.slice(0, -1);
   // livros avaliados com os critérios do Ninho aparecem como foram dados: em estrelas
   const now = currentRating(e), byStars = now?.rating_scores.some((r) => NINHO.includes(r.name)) ?? false;
   const felt = e.reaction ?? (byStars ? reactionFor(now!.weighted_score) : null);
   return (
-    <li><div className="history-head"><b>{cap(whenLabel(e, true))}</b><span className="muted">{outcomeText(e, nth, entry.work.kind)}</span><Score value={experienceScore(e)} /><button type="button" className="link small" onClick={onEdit}>Editar</button></div>
+    <li><div className="history-head"><b>{cap(whenLabel(e, true))}</b><span className="muted">{outcomeText(e, nth, entry.work.kind)}</span><Score value={experienceScore(e)} />{shareable(e) && <button type="button" className="link small" onClick={onShare}>Compartilhar</button>}<button type="button" className="link small" onClick={onEdit}>Editar</button></div>
       {byStars && <ul className="star-facts">{now!.rating_scores.toSorted((a, b) => NINHO.indexOf(a.name) - NINHO.indexOf(b.name)).map((r) => <li key={r.criterion_id}><span>{r.name}</span><Stars value={r.score} /></li>)}</ul>}
       {felt && <p className="felt">{felt}</p>}
       <ExperienceBody exp={e} />

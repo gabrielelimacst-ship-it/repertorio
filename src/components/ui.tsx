@@ -6,7 +6,8 @@ import { byline, cap, KIND, score, todayLabel } from "../lib/format";
 import { useWorld } from "../lib/world";
 import { Art } from "./Art";
 
-const PATHS = {  mais: "M12 5v14M5 12h14",  listas: "M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11", 
+const PATHS = {
+  enviar: "M12 15V3M7.5 7 12 3l4.5 4M5 12v8h14v-8",  mais: "M12 5v14M5 12h14",  listas: "M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11", 
   x: "M6 6l12 12M18 6L6 18", coracao: "M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0112 7a4.500 4.500 0 019 1.500C21 12 19 15 12 20z", esq: "M15 5l-7 7 7 7", dir: "M9 5l7 7-7 7",
   cima: "M5 15l7-7 7 7", baixo: "M5 9l7 7 7-7", foto: "M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.500 3.500 0 100 7 3.500 3.500 0 000-7z", grade: "M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v6H4zM14 14h6v6h-6z",
 };
