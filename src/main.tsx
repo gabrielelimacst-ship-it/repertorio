@@ -25,10 +25,10 @@ import { Numeros } from "./pages/Numeros";
 import { Obra } from "./pages/Obra";
 import { Perfil } from "./pages/Perfil";
 
-// com desenho = aparece na barra do celular; os demais ficam no topo, só com a palavra. A biblioteca usa o desenho da categoria.
+// com desenho = aparece embaixo no celular (o Perfil, num botão redondo ao lado da barra); os demais ficam no topo, só com a palavra. A biblioteca usa o desenho da categoria.
 const NAV: [string, string, ArtName?][] = [
   ["/", "Início", "inicio"], ["/biblioteca", "Biblioteca", "livro"], ["/buscar", "Buscar", "buscar"], ["/diario", "Diário", "anotar"], ["/listas", "Listas", "listas"],
-  ["/numeros", "Números"], ["/metas", "Metas"], ["/perfil", "Perfil"],
+  ["/numeros", "Números"], ["/metas", "Metas"], ["/perfil", "Perfil", "perfil"],
 ];
 
 /** O primeiro pedaço do endereço escolhe o mundo; sem ele, a entrada com as três portas. */
@@ -51,7 +51,7 @@ function Shell({ world }: { world: WorldId }) {
   return (
     <div className={`world w-${world}`}>
       <nav className="nav" aria-label="Principal"><a href="#/" className="brand" aria-label="Voltar à entrada"><Icon n="esq" /><Logo />{kind ? WORLD[kind].name : "Tudo junto"}</a>
-        {NAV.map(([to, label, art]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `${art ? "nav-m" : "nav-top"}${isActive ? " active" : ""}`}>{art && <Art n={art === "livro" && kind ? kind : art} />}<span>{label}</span></NavLink>)}</nav>
+        {NAV.map(([to, label, art]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `${art === "perfil" ? "nav-me" : art ? "nav-m" : "nav-top"}${isActive ? " active" : ""}`}>{art && <Art n={art === "livro" && kind ? kind : art} />}<span>{label}</span></NavLink>)}</nav>
       <main>{data && lib ? <WholeLibraryContext value={data}><LibraryContext value={lib}><Routes>
         <Route path="/" element={<Inicio />} /><Route path="/biblioteca" element={<Biblioteca />} /><Route path="/buscar" element={<Buscar />} /><Route path="/obra/:id" element={<Obra />} />
         <Route path="/diario" element={<Diario />} /><Route path="/listas" element={<Listas />} /><Route path="/listas/:id" element={<Lista />} /><Route path="/numeros" element={<Numeros />} />
