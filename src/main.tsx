@@ -3,9 +3,11 @@ import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, useSyncE
 import { createRoot } from "react-dom/client";
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
-import "@fontsource-variable/montserrat";
+import "@fontsource-variable/roboto-serif/wdth.css";
+import "@fontsource/reenie-beanie/latin.css";
 import "./app.css";
-import { Icon, type IconName } from "./components/ui";
+import { Art, Logo, type ArtName } from "./components/Art";
+import { Icon } from "./components/ui";
 import { LibraryContext, ToastContext, useLoadLibrary, WholeLibraryContext } from "./lib/data";
 import { keepSteady } from "./lib/steady";
 import { configured, supabase } from "./lib/supabase";
@@ -23,10 +25,10 @@ import { Numeros } from "./pages/Numeros";
 import { Obra } from "./pages/Obra";
 import { Perfil } from "./pages/Perfil";
 
-// "m" = aparece na barra do celular; os demais ficam no topo
-const NAV: [string, string, IconName, string][] = [
-  ["/", "Início", "inicio", "m"], ["/biblioteca", "Biblioteca", "biblioteca", "m"], ["/buscar", "Buscar", "busca", "m"], ["/diario", "Diário", "diario", "m"], ["/listas", "Listas", "listas", "m"],
-  ["/numeros", "Números", "numeros", ""], ["/metas", "Metas", "metas", ""], ["/perfil", "Perfil", "perfil", ""],
+// com desenho = aparece na barra do celular; os demais ficam no topo, só com a palavra. A biblioteca usa o desenho da categoria.
+const NAV: [string, string, ArtName?][] = [
+  ["/", "Início", "inicio"], ["/biblioteca", "Biblioteca", "livro"], ["/buscar", "Buscar", "buscar"], ["/diario", "Diário", "anotar"], ["/listas", "Listas", "listas"],
+  ["/numeros", "Números"], ["/metas", "Metas"], ["/perfil", "Perfil"],
 ];
 
 /** O primeiro pedaço do endereço escolhe o mundo; sem ele, a entrada com as três portas. */
@@ -43,13 +45,14 @@ function Shell({ world }: { world: WorldId }) {
   const { data, error, refetch, isFetching } = useLoadLibrary(), { pathname } = useLocation();
   const lib = useMemo(() => data && only(data, kind), [data, kind]);
   const how = useNavigationType();
+  useEffect(() => localStorage.setItem("mundo", world), [world]); // a entrada circula onde você esteve
   // tela nova começa no topo; ao voltar, o navegador devolve à posição em que você estava
   useEffect(() => { if (how !== "POP") scrollTo(0, 0); }, [pathname, how]);
   if (error && !data) return <main className="page"><h1 className="page-title">Não consegui abrir sua biblioteca</h1><p className="note bad">{error.message}</p><p><button className="btn" disabled={isFetching} onClick={() => refetch()}>Tentar de novo</button> <button className="link" onClick={() => supabase.auth.signOut()}>Sair</button></p></main>;
   return (
     <div className={`world w-${world}`}>
-      <nav className="nav" aria-label="Principal"><a href="#/" className="brand" aria-label="Voltar à entrada"><Icon n="esq" />{kind ? WORLD[kind].name : "Tudo junto"}</a>
-        {NAV.map(([to, label, icon, m]) => <NavLink key={to} to={to} end={to === "/"} className={m ? "nav-m" : "nav-top"}><Icon n={icon} /><span>{label}</span></NavLink>)}</nav>
+      <nav className="nav" aria-label="Principal"><a href="#/" className="brand" aria-label="Voltar à entrada"><Icon n="esq" /><Logo />{kind ? WORLD[kind].name : "Tudo junto"}</a>
+        {NAV.map(([to, label, art]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `${art ? "nav-m" : "nav-top"}${isActive ? " active" : ""}`}>{art && <Art n={art === "livro" && kind ? kind : art} />}<span>{label}</span></NavLink>)}</nav>
       <main>{data && lib ? <WholeLibraryContext value={data}><LibraryContext value={lib}><Routes>
         <Route path="/" element={<Inicio />} /><Route path="/biblioteca" element={<Biblioteca />} /><Route path="/buscar" element={<Buscar />} /><Route path="/obra/:id" element={<Obra />} />
         <Route path="/diario" element={<Diario />} /><Route path="/listas" element={<Listas />} /><Route path="/listas/:id" element={<Lista />} /><Route path="/numeros" element={<Numeros />} />

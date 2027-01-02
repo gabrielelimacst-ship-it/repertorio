@@ -10,7 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/montserrat": "^6.0.2",
+    "@fontsource-variable/roboto-serif": "^6.0.3",
+    "@fontsource/reenie-beanie": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.109.0",
     "react": "^19.3.1",

@@ -1,6 +1,6 @@
-# Repertório
+# Repertô
 
-Diário, biblioteca e memória de filmes, séries e livros. "Repertório" é um nome provisório.
+Diário, biblioteca e memória de filmes, séries e livros.
 
 - **[GUIA.md](GUIA.md)**: colocar no ar, passo a passo.
 - **[ARQUITETURA.md](ARQUITETURA.md)**: decisões, banco de dados, telas e fases.

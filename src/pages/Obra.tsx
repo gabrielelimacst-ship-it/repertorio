@@ -44,7 +44,7 @@ function Detail({ entry }: { entry: Entry }) {
 
   return (
     <article className="page obra">
-      <aside><Cover src={entry.cover} title={entry.title} kind={kind} />
+      <aside><Cover src={entry.cover} title={entry.title} />
         <button type="button" className="btn wide" onClick={() => setReg(ongoing ? { exp: ongoing, finish: true } : {})}>{ongoing ? "Terminei" : entry.experiences.length ? "Registrar de novo" : "Registrar"}</button>
         <div className="aside-row">
           <select aria-label="Status" value={entry.status} disabled={update.busy} onChange={(e) => update.run({ status: e.target.value as Entry["status"] })}>{STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s, kind)}</option>)}</select>

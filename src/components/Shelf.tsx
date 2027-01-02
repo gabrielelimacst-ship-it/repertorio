@@ -18,7 +18,7 @@ export function Shelf({ items, ghosts }: { items: Completion[]; ghosts: number }
         const s = experienceScore(exp), k = entry.work.kind;
         return (
           <li key={exp.id}>
-            <Link to={`/obra/${entry.work_id}`} className={`spine k-${k}${repeat ? " repeat" : ""}`} style={{ width: thickness(entry.work), height: s == null ? 118 : 96 + s * 7 }}
+            <Link to={`/obra/${entry.work_id}`} className={`spine k-${k}${repeat ? " repeat" : ""}${entry.is_favorite ? " fav" : ""}`} style={{ width: thickness(entry.work), height: s == null ? 118 : 96 + s * 7 }}
               title={`${entry.title} · ${whenLabel(exp)}${s == null ? "" : ` · nota ${score(s)}`}`} aria-label={`${entry.title}, ${KIND[k].one}${s == null ? "" : `, nota ${score(s)}`}`}>
               <span>{entry.title}</span>
             </Link>

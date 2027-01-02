@@ -5,6 +5,7 @@ import type { Entry, Experience, Kind, Outcome, Season, Status } from "../domain
 import { removePhotos, save, uploadPhoto, useAction, useBookStars, usePhotoUrls, useWholeLibrary, type RatingInput } from "../lib/data";
 import { MONTH_NAMES, outcomeLabel, score, statusLabel, STATUSES, today } from "../lib/format";
 import { BookReview } from "./BookReview";
+import { Art } from "./Art";
 import { Confirm, Icon, Sheet, Tabs } from "./ui";
 
 export interface Target { work_id: string; title: string; kind: Kind; seasons: Season[]; entry?: Entry }
@@ -127,7 +128,7 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
       if (uploaded.length) await removePhotos(uploaded);
       throw e;
     }
-  }, exp ? "Registro atualizado." : "Está no seu diário.");
+  }, exp ? "Registro atualizado." : outcome === "abandonada" ? "Larguei. Acontece." : "Está no seu diário.");
   const remove = useAction(async () => { await save.removeExperience(exp!); return true; }, "Registro apagado.");
 
   const field = (k: keyof typeof f, label: string, props: object = {}) => (
@@ -140,7 +141,7 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
   return (
     <Sheet title={target.title} onClose={() => onClose()}>
       <form onSubmit={async (e) => { e.preventDefault(); if (await run()) onClose(true); }}>
-        <Tabs label="Como foi" value={outcome} onChange={setOutcome} options={(["concluida", "em_andamento", "abandonada"] as const).map((o) => [o, outcomeLabel(o, kind)])} />
+        <div className="picks"><Tabs label="Como foi" value={outcome} onChange={setOutcome} options={([["concluida", kind], ["em_andamento", "meio"], ["abandonada", "larguei"]] as const).map(([o, art]) => [o, <><Art n={art} />{outcomeLabel(o, kind)}</>])} /></div>
         <div className="fields">
           {kind === "serie" && (
             <label className="field">O que você viu
@@ -178,7 +179,7 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
           <summary>Guardar mais detalhes</summary>
           <div className="fields">
             {area("impressions", "Primeiras impressões", 2)}
-            {!review && area("comments", "Comentários")}
+            {!review && area("comments", "O que ficou na sua cabeça?")}
             {area("quotes", "Frases ou trechos favoritos, um por linha", 2)}
             <div className="field full"><label htmlFor="humor">Como você estava</label>
               <div className="chips">{MOODS.map((m) => <button type="button" key={m} className="chip" aria-pressed={f.mood === m} onClick={() => setF({ ...f, mood: f.mood === m ? "" : m })}>{m}</button>)}</div>

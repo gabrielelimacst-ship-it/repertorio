@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { RegisterSheet, type Target } from "../components/RegisterSheet";
-import { Cover, Icon, Sheet, Tabs } from "../components/ui";
+import { Art } from "../components/Art";
+import { Cover, Sheet, Tabs } from "../components/ui";
 import { WorkForm } from "../components/WorkForm";
 import { KINDS, matches, otherEditions } from "../domain/rules";
 import type { Entry, Kind } from "../domain/types";
@@ -35,10 +36,10 @@ export function Buscar() {
   return (
     <div className="page narrow">
       <h1 className="page-title">{world ? `Buscar ${KIND[world].many}` : "Buscar"}</h1>
-      <div className="search-bar"><Icon n="busca" /><input type="search" autoFocus={matchMedia("(pointer: fine)").matches} value={text} onChange={(e) => setText(e.target.value)} aria-label="Título" placeholder={kind === "livro" ? "Título, autor ou ISBN" : "Título em português ou no original"} /></div>
+      <div className="search-bar"><Art n="buscar" /><input type="search" autoFocus={matchMedia("(pointer: fine)").matches} value={text} onChange={(e) => setText(e.target.value)} aria-label="Título" placeholder={kind === "livro" ? "Título, autor ou ISBN" : "Título em português ou no original"} /></div>
       {!world && <Tabs label="Categoria" value={kind} onChange={(k) => setParams({ em: k, ...(q && { q }) }, { replace: true })} options={KINDS.map((k) => [k, <><i className={`dot k-${k}`} /> {cap(KIND[k].many)}</>])} />}
 
-      {mine.length > 0 && <section><h2 className="sub">Já na sua biblioteca</h2><ul className="hits">{mine.map((e) => <li key={e.work_id}><Link className="hit" to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} kind={kind} /><span><b>{e.title}</b><span className="muted">{byline(e.work)}</span><span className="muted small">{statusLabel(e.status, kind)}</span></span></Link></li>)}</ul></section>}
+      {mine.length > 0 && <section><h2 className="sub">Já na sua biblioteca</h2><ul className="hits">{mine.map((e) => <li key={e.work_id}><Link className="hit" to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} /><span><b>{e.title}</b><span className="muted">{byline(e.work)}</span><span className="muted small">{statusLabel(e.status, kind)}</span></span></Link></li>)}</ul></section>}
 
       {q.length > 1 && <section aria-busy={search.isFetching}>
         <h2 className="sub">No catálogo</h2>
@@ -48,7 +49,7 @@ export function Buscar() {
         {search.data?.results.length === 0 && <p className="muted">Nada encontrado para “{q}”.</p>}
         <ul className="hits">{search.data?.results.map((h) => {
           const e = find(h);
-          return <li key={h.provider + h.id}><button type="button" className="hit" onClick={() => setOpen(h)}><Cover src={h.cover_url} title={h.title} kind={kind} />
+          return <li key={h.provider + h.id}><button type="button" className="hit" onClick={() => setOpen(h)}><Cover src={h.cover_url} title={h.title} />
             <span><b>{h.title}</b><span className="muted">{[h.authors?.slice(0, 2).join(", "), h.year].filter(Boolean).join(" · ")}</span>
               {h.original_title && h.original_title !== h.title && <span className="muted small">{h.original_title}</span>}
               {kind === "livro" && <span className="muted small">{[h.publisher, h.pages && `${h.pages} p.`, language(h.language ?? null)].filter(Boolean).join(" · ")}</span>}
@@ -75,7 +76,7 @@ function Preview({ hit, entry, onClose, onRegister }: { hit: Hit; entry?: Entry;
   const facts = w ? [byline({ year: null, ...w } as never), w.genres?.slice(0, 4).join(", "), w.runtime_min && hit.kind === "filme" && duration(w.runtime_min), w.seasons_count && plural(w.seasons_count, "temporada", "temporadas"), w.pages && `${w.pages} páginas`, w.publisher, w.countries?.join(", "), w.isbn13 && `ISBN ${w.isbn13}`] : [];
   return (
     <Sheet title={hit.title} onClose={onClose}>
-      <div className="preview"><Cover src={w?.cover_url ?? hit.cover_url} title={hit.title} kind={hit.kind} />
+      <div className="preview"><Cover src={w?.cover_url ?? hit.cover_url} title={hit.title} />
         <div>{isPending && <p className="muted" role="status">Buscando detalhes…</p>}{error && <p className="note bad">{error.message}</p>}
           <ul className="facts">{facts.filter(Boolean).map((x, i) => <li key={i}>{x}</li>)}</ul>
           {!!w?.cast_members?.length && <p className="muted small">Com {w.cast_members.slice(0, 5).join(", ")}</p>}</div></div>

@@ -3,24 +3,22 @@ import { Link } from "react-router-dom";
 import type { Entry, Kind } from "../domain/types";
 import { byline, cap, KIND, score } from "../lib/format";
 import { useWorld } from "../lib/world";
+import { Art } from "./Art";
 
-const PATHS = {
-  inicio: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", biblioteca: "M5 4h4v16H5zM11 4h3v16h-3zM16 5l3-1 3.500 15-3 1z", mais: "M12 5v14M5 12h14",
-  busca: "M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5", diario: "M6 3h12v18H6zM9 3v18M12 8h3M12 12h3", listas: "M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11",
-  numeros: "M5 20V10M12 20V4M19 20v-7", metas: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z", perfil: "M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-5 4-7 8-7s7 2 8 7",
+const PATHS = {  mais: "M12 5v14M5 12h14",  listas: "M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11", 
   x: "M6 6l12 12M18 6L6 18", coracao: "M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0112 7a4.500 4.500 0 019 1.500C21 12 19 15 12 20z", esq: "M15 5l-7 7 7 7", dir: "M9 5l7 7-7 7",
   cima: "M5 15l7-7 7 7", baixo: "M5 9l7 7 7-7", foto: "M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.500 3.500 0 100 7 3.500 3.500 0 000-7z", grade: "M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v6H4zM14 14h6v6h-6z",
 };
 export type IconName = keyof typeof PATHS;
 export const Icon = ({ n, fill }: { n: IconName; fill?: boolean }) => (
-  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[n]} /></svg>
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[n]} /></svg>
 );
 
-/** Capa; quando não há imagem (ou ela falha), uma capa tipográfica na cor da categoria. */
-export function Cover({ src, title, kind }: { src?: string | null; title: string; kind: Kind }) {
+/** Capa; quando não há imagem (ou ela falha), uma capa só com o título. */
+export function Cover({ src, title }: { src?: string | null; title: string }) {
   const [failed, setFailed] = useState<string>();
   if (src && failed !== src) return <img className="cover" src={src} alt="" loading="lazy" onError={() => setFailed(src)} />;
-  return <span className={`cover blank k-${kind}`} aria-hidden="true"><b>{title}</b></span>;
+  return <span className={"cover blank"} aria-hidden="true"><b>{title}</b></span>;
 }
 
 /** A cor da categoria só informa em "tudo junto"; dentro de um mundo tudo é da mesma categoria e a marca some. */
@@ -32,9 +30,9 @@ export const Score = ({ value }: { value: number | null }) => (value == null ? n
 
 export const WorkCard = ({ entry, sub }: { entry: Entry; sub?: ReactNode }) => (
   <Link className="work" to={`/obra/${entry.work_id}`}>
-    <span className="work-cover"><Cover src={entry.cover} title={entry.title} kind={entry.work.kind} /><Score value={entry.score} /></span>
+    <Cover src={entry.cover} title={entry.title} />
     <span className="work-title">{entry.title}</span>
-    <span className="muted small"><KindMark kind={entry.work.kind} label={false} /> {sub ?? (byline(entry.work) || cap(KIND[entry.work.kind].one))}</span>
+    <span className="muted small"><KindMark kind={entry.work.kind} label={false} /> {sub ?? (byline(entry.work) || cap(KIND[entry.work.kind].one))}</span><Score value={entry.score} />
   </Link>
 );
 
@@ -77,7 +75,8 @@ export function Confirm({ children, ask, onConfirm, busy }: { children: ReactNod
   );
 }
 
-export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => <div className="empty"><h3>{title}</h3>{children}</div>;
+/** Com "draw", a natureza-morta do sofá: só para quando ainda não há nada, não para um filtro sem resultado. */
+export const Empty = ({ title, children, draw }: { title: string; children?: ReactNode; draw?: boolean }) => <div className="empty">{draw && <Art n="sofa" />}<h3>{title}</h3>{children}</div>;
 
 export function YearStepper({ year, onChange, min }: { year: number; onChange: (y: number) => void; min?: number }) {
   const max = new Date().getFullYear() + 1;

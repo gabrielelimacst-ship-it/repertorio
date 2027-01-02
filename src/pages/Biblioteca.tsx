@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Art } from "../components/Art";
 import { Cover, Empty, Icon, KindMark, Score, Tabs, WorkCard } from "../components/ui";
 import { experienceDate, KINDS, matches, people } from "../domain/rules";
 import type { Entry, Kind, Status } from "../domain/types";
@@ -40,14 +41,14 @@ export function Biblioteca() {
   );
   const same = (v: string[]): [string, string][] => v.map((x) => [x, x]);
 
-  if (!entries.length) return <div className="page"><h1 className="page-title">{world ? WORLD[world].library : "Biblioteca"}</h1><Empty title="Nenhuma obra ainda"><p>Tudo que você guardar ou registrar aparece aqui.</p><Link className="btn" to="/buscar">Buscar a primeira</Link></Empty></div>;
+  if (!entries.length) return <div className="page"><h1 className="page-title">{world ? WORLD[world].library : "Biblioteca"}</h1><Empty draw title={`Nada por aqui. ${world === "livro" ? "Nem um livrinho?" : world === "serie" ? "Nem uma série?" : "Nem um filminho?"}`}><p>Tudo que você guardar ou registrar aparece aqui.</p><Link className="btn" to="/buscar">Buscar a primeira</Link></Empty></div>;
   return (
     <div className="page">
       <h1 className="page-title">{world ? WORLD[world].library : "Biblioteca"}</h1>
       <div className="toolbar">
         {!world && <Tabs label="Categoria" value={kind || "tudo"} onChange={(v) => setP((q) => { if (v === "tudo") q.delete("tipo"); else q.set("tipo", v); q.delete("pessoa"); q.delete("genero"); return q; }, { replace: true })}
           options={[["tudo", "Tudo"], ...KINDS.map((k): [string, React.ReactNode] => [k, cap(KIND[k].many)])]} />}
-        <div className="search-bar small"><Icon n="busca" /><input type="search" value={get("q")} onChange={(e) => set("q", e.target.value)} placeholder="Título ou pessoa" aria-label="Procurar na biblioteca" /></div>
+        <div className="search-bar small"><Art n="buscar" /><input type="search" value={get("q")} onChange={(e) => set("q", e.target.value)} placeholder="Título ou pessoa" aria-label="Procurar na biblioteca" /></div>
         <select aria-label="Ordenar" value={get("ordem") || "recentes"} onChange={(e) => set("ordem", e.target.value)}>{Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
         <button type="button" className="round" aria-label={list ? "Ver em grade" : "Ver em lista"} onClick={() => set("ver", list ? "" : "lista")}><Icon n={list ? "grade" : "listas"} /></button>
       </div>
@@ -62,7 +63,7 @@ export function Biblioteca() {
       </details>
       <p className="muted small" role="status">{plural(shown.length, "obra", "obras")}</p>
       {!shown.length && <Empty title="Nada com esses filtros" />}
-      {list ? <ul className="table-list">{shown.slice(0, limit).map((e) => <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} kind={e.work.kind} /><span className="grow"><b>{e.title}</b><small className="muted">{byline(e.work)}</small></span><KindMark kind={e.work.kind} /><span className="muted small hide-s">{statusLabel(e.status, e.work.kind)}</span><span className="muted small hide-s">{lastDate(e) && whenLabel(e.experiences.findLast(experienceDate)!)}</span><Score value={e.score} /></Link></li>)}</ul>
+      {list ? <ul className="table-list">{shown.slice(0, limit).map((e) => <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} /><span className="grow"><b>{e.title}</b><small className="muted">{byline(e.work)}</small></span><KindMark kind={e.work.kind} /><span className="muted small hide-s">{statusLabel(e.status, e.work.kind)}</span><span className="muted small hide-s">{lastDate(e) && whenLabel(e.experiences.findLast(experienceDate)!)}</span><Score value={e.score} /></Link></li>)}</ul>
         : <div className="grid">{shown.slice(0, limit).map((e) => <WorkCard key={e.work_id} entry={e} />)}</div>}
       {shown.length > limit && <button type="button" className="btn ghost" onClick={() => setLimit(limit + 120)}>Mostrar mais</button>}
     </div>

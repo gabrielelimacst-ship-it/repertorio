@@ -1,4 +1,4 @@
-# Arquitetura do Repertório
+# Arquitetura do Repertô
 
 ## A ideia que organiza tudo
 
@@ -48,12 +48,14 @@ e um visitante. Fotos ficam em um espaço privado, com links que expiram em uma 
 
 ## Telas
 
-A entrada tem três portas: **Livros, Filmes e Séries**. Cada uma abre um ambiente com vocabulário e tela inicial próprios
+A primeira visita do dia abre no verbete ("abertura do dia"). Depois, a entrada tem três portas: **Livros, Filmes e Séries**. Cada uma abre um ambiente com vocabulário e tela inicial próprios
 (estante, película e quadro de temporadas), e só mostra o que é daquela categoria. "Ver tudo junto" reúne as três, para as listas que misturam.
 O banco não muda: cada ambiente é um filtro sobre a mesma biblioteca (`src/lib/world.ts`), escolhido pelo endereço (`#/filmes`, `#/series`, `#/livros`, `#/tudo`).
 
 Dentro de cada um: Início (a estante e as metas do ano) · Biblioteca · Buscar · Diário · Listas e coleções · Números · Metas · Perfil · página da obra.
-Visual: uma cor chapada por categoria (livros amarelo, filmes rosa, séries azul; creme para o que mistura), preto forte, Montserrat pesada e linhas finas.
+Visual: **preto é do app, vermelho é seu.** Papel branco, tinta `#161514`, mesa `#DADCDA` e a caneta `#C41A29` (`#FF5A5F` sobre preto) só no que a pessoa
+escolheu, notou ou marcou. Roboto Serif estreita nos títulos; Reenie Beanie só na abertura do dia. O círculo de caneta marca a escolha, um por grupo, e nada passa
+por cima das capas. Os desenhos ficam em `src/brand/` e a fonte é o livro da marca ("Repertô: nova identidade"); `inicio.svg` e `listas.svg` não vêm dele, foram feitos para a barra.
 
 O registro abre por cima de qualquer tela e só exige a obra.
 

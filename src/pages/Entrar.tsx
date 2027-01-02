@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { Logo } from "../components/Art";
 import { supabase } from "../lib/supabase";
 
 type Mode = "entrar" | "criar" | "esqueci" | "nova";
 const ERRORS: [RegExp, string][] = [
   [/invalid login/i, "E-mail ou senha não conferem."], [/already registered/i, "Já existe uma conta com este e-mail."], [/not confirmed/i, "Confirme seu e-mail pelo link que enviamos."],
-  [/password should|weak/i, "Use uma senha com pelo menos 8 caracteres, misturando letras e números."], [/signups? not allowed|disabled/i, "A criação de contas está fechada neste Repertório."],
+  [/password should|weak/i, "Use uma senha com pelo menos 8 caracteres, misturando letras e números."], [/signups? not allowed|disabled/i, "A criação de contas está fechada neste Repertô."],
   [/rate limit|security purposes/i, "Muitas tentativas seguidas. Espere um minuto."], [/fetch/i, "Sem conexão com o servidor. Confira a internet."], [/different from the old/i, "A nova senha precisa ser diferente da atual."],
 ];
 const translate = (m: string) => ERRORS.find(([r]) => r.test(m))?.[1] ?? m;
@@ -13,7 +14,7 @@ export function Entrar({ recovery, onDone }: { recovery?: boolean; onDone?: () =
   const [mode, setMode] = useState<Mode>(recovery ? "nova" : "entrar");
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>();
   const [busy, setBusy] = useState(false);
-  const title = { entrar: "Entre no seu repertório", criar: "Comece seu repertório", esqueci: "Recuperar acesso", nova: "Escolha uma nova senha" }[mode];
+  const title = { entrar: "Entre no seu Repertô", criar: "Comece seu Repertô", esqueci: "Recuperar acesso", nova: "Escolha uma nova senha" }[mode];
   const back = location.origin + location.pathname;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -34,8 +35,7 @@ export function Entrar({ recovery, onDone }: { recovery?: boolean; onDone?: () =
   return (
     <main className="gate">
       <div className="gate-art" aria-hidden="true">
-        <p className="brand">Repertório</p>
-        <div className="gate-shelf">{[["filme", 46, 70], ["livro", 58, 88], ["filme", 34, 60], ["serie", 64, 96], ["livro", 40, 76], ["filme", 52, 84], ["livro", 30, 66], ["serie", 48, 80]].map(([k, w, h], i) => <i key={i} className={`k-${k}`} style={{ width: Number(w), height: `${h}%` }} />)}</div>
+        <Logo white /><p>Seus livros, filmes e séries, com a sua opinião.</p>
       </div>
       <form className="gate-form" onSubmit={submit}>
         <h1>{title}</h1>
@@ -54,7 +54,7 @@ export function Entrar({ recovery, onDone }: { recovery?: boolean; onDone?: () =
 }
 
 export const FaltaConfigurar = () => (
-  <main className="gate"><div className="gate-art" aria-hidden="true"><p className="brand">Repertório</p></div>
+  <main className="gate"><div className="gate-art" aria-hidden="true"><Logo white /></div>
     <div className="gate-form"><h1>Falta ligar o banco</h1>
       <p>O app foi publicado sem os dois endereços do Supabase, então não há onde guardar nada. Preencha estas variáveis de ambiente e publique de novo:</p>
       <ul><li><code>VITE_SUPABASE_URL</code></li><li><code>VITE_SUPABASE_KEY</code></li></ul>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { Art } from "../components/Art";
 import { Confirm, Cover, Empty, Icon, KindMark, Score, Sheet, Tabs } from "../components/ui";
 import { matches, sortCuration } from "../domain/rules";
 import type { Curation } from "../domain/types";
@@ -22,7 +23,7 @@ export function Listas() {
       {!shown.length ? <Empty title={`Nenhuma ${WORDS[type].one} ainda`} /> : <ul className={type === "lista" ? "curations" : "curations moods"}>{shown.map((c) => {
         const rows = sortCuration(c, (id) => lib.byId.get(id));
         return <li key={c.id}><Link to={`/listas/${c.id}`}>
-          <span className={c.cover_url ? "fan one" : "fan"}>{c.cover_url ? <img src={c.cover_url} alt="" /> : rows.slice(0, type === "lista" ? 5 : 4).map(({ entry: e }) => <Cover key={e.work_id} src={e.cover} title={e.title} kind={e.work.kind} />)}</span>
+          <span className={c.cover_url ? "fan one" : "fan"}>{c.cover_url ? <img src={c.cover_url} alt="" /> : rows.slice(0, type === "lista" ? 5 : 4).map(({ entry: e }) => <Cover key={e.work_id} src={e.cover} title={e.title} />)}</span>
           <b>{c.name}</b><span className="muted small">{plural(rows.length, "obra", "obras")}</span></Link></li>;
       })}</ul>}
       {creating && <CurationForm type={type} onClose={() => setCreating(false)} onSaved={(id) => nav(`/listas/${id}`)} />}
@@ -68,8 +69,8 @@ export function Lista() {
         <button type="button" className="link" onClick={() => setSheet("editar")}>Editar</button></div>
       {!rows.length && <Empty title="Ainda sem obras" />}
       <ol className={c.type === "colecao" && !organizing ? "mood" : "table-list numbered"}>{rows.map(({ entry: e, item }, i) => c.type === "colecao" && !organizing
-        ? <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} kind={e.work.kind} /></Link><button type="button" className="mood-note" onClick={() => setNote(e.work_id)}>{item.note ?? <span className="muted">Escrever uma nota</span>}</button></li>
-        : <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><span className="rank">{i + 1}</span><Cover src={e.cover} title={e.title} kind={e.work.kind} /><span className="grow"><b>{e.title}</b><small className="muted">{byline(e.work)}</small>{item.note && <small>{item.note}</small>}</span>{!organizing && <><KindMark kind={e.work.kind} label={false} /><Score value={e.score} /></>}</Link>
+        ? <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><Cover src={e.cover} title={e.title} /></Link><button type="button" className="mood-note" onClick={() => setNote(e.work_id)}>{item.note ?? <span className="muted">Escrever uma nota</span>}</button></li>
+        : <li key={e.work_id}><Link to={`/obra/${e.work_id}`}><span className="rank">{i + 1}</span><Cover src={e.cover} title={e.title} /><span className="grow"><b>{e.title}</b><small className="muted">{byline(e.work)}</small>{item.note && <small>{item.note}</small>}</span>{!organizing && <><KindMark kind={e.work.kind} label={false} /><Score value={e.score} /></>}</Link>
           {organizing && <span className="organize"><button type="button" className="round" aria-label={`Subir ${e.title}`} disabled={!i || swap.busy} onClick={() => swap.run(item, rows[i - 1].item)}><Icon n="cima" /></button><button type="button" className="round" aria-label={`Descer ${e.title}`} disabled={i === rows.length - 1 || swap.busy} onClick={() => swap.run(item, rows[i + 1].item)}><Icon n="baixo" /></button><button type="button" className="round" aria-label={`Tirar ${e.title}`} onClick={() => drop.run(e.work_id)}><Icon n="x" /></button></span>}</li>)}</ol>
       {world && others > 0 && <p className="muted">Mostrando só {KIND[world].many}. Aqui também {others === 1 ? "há 1 obra" : `há ${others} obras`} de outra categoria: <a href={`#/tudo/listas/${c.id}`}>ver {WORDS[c.type].one} inteira</a>.</p>}
       <p className="after"><Confirm ask={others > 0 ? `Apagar inteira, com as ${plural(c.curation_items.length, "obra", "obras")} dela?` : "Apagar esta seleção?"} busy={remove.busy} onConfirm={async () => { if (await remove.run()) nav("/listas"); }}>Apagar {WORDS[c.type].one}</Confirm></p>
@@ -87,8 +88,8 @@ function PickWorks({ c, onClose }: { c: Curation; onClose: () => void }) {
   const found = entries.filter((e) => !q || matches([e.title, e.work.original_title, ...e.work.authors, ...e.work.directors], q)).slice(-40).reverse();
   return (
     <Sheet title="Adicionar obras" onClose={onClose}>
-      <div className="search-bar small"><Icon n="busca" /><input type="search" value={q} autoFocus onChange={(e) => setQ(e.target.value)} placeholder="Procurar na biblioteca" aria-label="Procurar na biblioteca" /></div>
-      <ul className="checks">{found.map((e) => <li key={e.work_id}><label><input type="checkbox" checked={has.has(e.work_id)} onChange={(x) => toggle.run(e.work_id, x.target.checked)} /><Cover src={e.cover} title={e.title} kind={e.work.kind} /><span>{e.title}<small className="muted">{byline(e.work)}</small></span></label></li>)}</ul>
+      <div className="search-bar small"><Art n="buscar" /><input type="search" value={q} autoFocus onChange={(e) => setQ(e.target.value)} placeholder="Procurar na biblioteca" aria-label="Procurar na biblioteca" /></div>
+      <ul className="checks">{found.map((e) => <li key={e.work_id}><label><input type="checkbox" checked={has.has(e.work_id)} onChange={(x) => toggle.run(e.work_id, x.target.checked)} /><Cover src={e.cover} title={e.title} /><span>{e.title}<small className="muted">{byline(e.work)}</small></span></label></li>)}</ul>
       <p className="muted">Não está aqui? <Link to="/buscar">Buscar no catálogo</Link></p>
     </Sheet>
   );

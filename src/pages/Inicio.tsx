@@ -4,6 +4,7 @@ import { Columns, Legend } from "../components/charts";
 import { RegisterSheet, type Target } from "../components/RegisterSheet";
 import { FilmStrip, SeasonBoard } from "../components/heroes";
 import { Shelf } from "../components/Shelf";
+import { Art } from "../components/Art";
 import { Cover, Empty, WorkCard, YearStepper } from "../components/ui";
 import { experienceDate } from "../domain/rules";
 import { countByKind, goalProgress, inYear, monthly, summary, withoutMonth } from "../domain/stats";
@@ -52,7 +53,7 @@ export function Inicio() {
     andamento: world !== "serie" && ongoing.length > 0 && (
       <ul className="ongoing">{ongoing.map((e) => {
         const exp = e.experiences.findLast((x) => x.outcome === "em_andamento");
-        return <li key={e.work_id}><Link to={`/obra/${e.work_id}`} className="mini"><Cover src={e.cover} title={e.title} kind={e.work.kind} /></Link>
+        return <li key={e.work_id}><Link to={`/obra/${e.work_id}`} className="mini"><Cover src={e.cover} title={e.title} /></Link>
           <div><Link to={`/obra/${e.work_id}`} className="strong">{e.title}</Link><p className="muted small">{exp?.started_on ? `Desde ${shortDate(exp.started_on)}` : statusLabel(e.status, e.work.kind)}{exp?.season_number ? `, temporada ${exp.season_number}` : ""}</p>
             <button type="button" className="btn small ghost" onClick={() => setReg({ target: targetOf(e), exp })}>{exp ? (e.work.kind === "filme" ? "Assisti até o fim" : "Terminei") : "Registrar"}</button></div></li>;
       })}</ul>
@@ -80,8 +81,8 @@ export function Inicio() {
           {!goals.length && <p className="muted">Nenhuma meta para {year}. <Link to="/metas">Definir uma</Link>, se quiser.</p>}
         </div>
         <div className="stage">
-          {filled ? world === "filme" ? <FilmStrip items={items} empty={ghosts} /> : world === "serie" ? <SeasonBoard entries={board} onRegister={registerSeason} /> : <Shelf items={items} ghosts={ghosts} /> : <div className="shelf-empty"><p>{EMPTY[world ?? "tudo"][lib.entries.length ? 1 : 0].replace("{ano}", String(year))}</p><Link className="btn light" to="/buscar">{searchLabel}</Link></div>}
-          {items.length > 0 && (!world || world === "livro") && <div className="hero-foot">{!world && <Legend />}<p>Quanto mais alta a lombada, maior a nota. Quanto mais larga, mais tempo.{ghosts > 0 && " Os contornos são o que falta para as metas."}</p></div>}
+          {filled ? world === "filme" ? <FilmStrip items={items} empty={ghosts} /> : world === "serie" ? <SeasonBoard entries={board} onRegister={registerSeason} /> : <Shelf items={items} ghosts={ghosts} /> : <div className="shelf-empty"><Art n="sofa" /><p>{EMPTY[world ?? "tudo"][lib.entries.length ? 1 : 0].replace("{ano}", String(year))}</p><Link className="btn" to="/buscar">{searchLabel}</Link></div>}
+          {items.length > 0 && (!world || world === "livro") && <div className="hero-foot">{!world && <Legend />}<p>Quanto mais alta a lombada, maior a nota. Quanto mais larga, mais tempo.{ghosts > 0 && " Os contornos são o que falta para as metas."}{world === "livro" && items.some((c) => c.entry.is_favorite) && " As vermelhas são as suas favoritas."}</p></div>}
         </div>
       </section>
       <div className="page blocks">

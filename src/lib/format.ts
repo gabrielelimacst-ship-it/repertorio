@@ -14,7 +14,7 @@ export function statusLabel(s: Status, k: Kind): string {
   const read = k === "livro", a = KIND[k].fem ? "a" : "o";
   return {
     quero: read ? "Quero ler" : "Quero ver", espera: "Na lista de espera", consumindo: read ? "Lendo" : "Assistindo", pausado: `Pausad${a}`,
-    concluido: `Concluíd${a}`, abandonado: `Abandonad${a}`, repetido: read ? "Relido" : `Revist${a}`,
+    concluido: read ? "Li" : k === "filme" ? "Assisti" : "Terminei", abandonado: "Larguei", repetido: read ? "Relido" : `Revist${a}`,
   }[s];
 }
 export const STATUSES: Status[] = ["quero", "espera", "consumindo", "pausado", "concluido", "repetido", "abandonado"];

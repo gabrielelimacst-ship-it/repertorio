@@ -21,14 +21,14 @@ export function Diario() {
   return (
     <div className="page narrow">
       <h1 className="page-title">{world ? WORLD[world].diary : "Diário"}</h1>
-      {!all.length ? <Empty title="Seu diário está em branco"><p>{world ? WORLD[world].emptyDiary : "Cada vez que você vê ou lê algo vira uma página aqui, com data, companhia, humor e o que ficou."}</p><Link className="btn" to="/buscar">Escrever a primeira</Link></Empty> : <>
+      {!all.length ? <Empty draw title="Seu diário está em branco"><p>{world ? WORLD[world].emptyDiary : "Cada vez que você vê ou lê algo vira uma página aqui, com data, companhia, humor e o que ficou."}</p><Link className="btn" to="/buscar">Escrever a primeira</Link></Empty> : <>
         <div className="toolbar">{!world && <Tabs label="Categoria" value={kind} onChange={setKind} options={[["tudo", "Tudo"], ...KINDS.map((k): [Kind, string] => [k, cap(KIND[k].many)])]} />}
           <select aria-label="Período" value={year} onChange={(e) => setYear(e.target.value)}><option value="">Todos os anos</option>{years.map((y) => <option key={y}>{y}</option>)}{all.some((x) => !experienceDate(x.exp)) && <option value="sem">Sem data</option>}</select></div>
         {!rows.length && <Empty title="Nada neste período" />}
         {[...months].map(([month, xs]) => <section key={month} className="diary-month"><h2>{month}</h2><ol>{xs.map(({ entry, exp }) => {
           const d = experienceDate(exp), again = isFinished(exp) && entry.experiences.filter(isFinished)[0] !== exp;
           return <li key={exp.id} className="diary"><time dateTime={d?.slice(0, { dia: 10, mes: 7, ano: 4 }[precisionOf(exp)])}>{d && precisionOf(exp) === "dia" ? <><b>{Number(d.slice(8, 10))}</b><small>{weekday(d)}</small></> : <small>{whenLabel(exp)}</small>}</time>
-            <Link to={`/obra/${entry.work_id}`} className="mini"><Cover src={entry.cover} title={entry.title} kind={entry.work.kind} /></Link>
+            <Link to={`/obra/${entry.work_id}`} className="mini"><Cover src={entry.cover} title={entry.title} /></Link>
             <div><p className="diary-title"><Link to={`/obra/${entry.work_id}`} className="strong">{entry.title}</Link><Score value={experienceScore(exp)} /></p>
               <p className="muted small"><KindMark kind={entry.work.kind} label={false} /> {[exp.season_number != null && `Temporada ${exp.season_number}`, again ? (entry.work.kind === "livro" ? "Releitura" : "De novo") : outcomeLabel(exp.outcome, entry.work.kind)].filter(Boolean).join(" · ")} · <button type="button" className="link small" onClick={() => setEdit({ entry, exp })}>Editar</button></p>
               <ExperienceBody exp={exp} /></div></li>;
