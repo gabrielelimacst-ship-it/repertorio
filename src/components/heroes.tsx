@@ -5,8 +5,8 @@ import type { Entry } from "../domain/types";
 import { score, statusLabel, whenLabel } from "../lib/format";
 import { Cover, Score } from "./ui";
 
-/** Filmes: o ano como um rolo de película. O mais recente vem primeiro; quadros vazios são o que falta para a meta. */
-export function FilmStrip({ items, empty }: { items: Completion[]; empty: number }) {
+/** Filmes: o ano como um rolo de película. O mais recente vem primeiro. */
+export function FilmStrip({ items }: { items: Completion[] }) {
   return (
     <div className="strip" tabIndex={0} role="region" aria-label="Filmes do ano"><ol>
       {[...items].reverse().map(({ entry, exp, date, repeat }) => (
@@ -14,7 +14,6 @@ export function FilmStrip({ items, empty }: { items: Completion[]; empty: number
           <Cover src={entry.cover} title={entry.title} /><Score value={experienceScore(exp)} /></Link>
           <small>{whenLabel(exp)}{repeat && ", de novo"}</small></li>
       ))}
-      {Array.from({ length: Math.min(empty, 8) }, (_, i) => <li key={i} aria-hidden="true"><span className="frame" /></li>)}
     </ol></div>
   );
 }

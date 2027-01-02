@@ -2,12 +2,13 @@ import { useState, type ReactNode } from "react";
 import { KINDS } from "../domain/rules";
 import type { Kind } from "../domain/types";
 import { cap, KIND, kindCount, num, score } from "../lib/format";
+import { Sheet } from "./ui";
 
-const Table = ({ head, rows }: { head: string[]; rows: ReactNode[][] }) => (
-  <details className="as-table"><summary>Ver como tabela</summary>
-    <div className="scroll"><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>
-  </details>
-);
+function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+  const [open, setOpen] = useState(false);
+  return <><button type="button" className="link small as-table" onClick={() => setOpen(true)}>Ver como tabela</button>
+    {open && <Sheet title="Em números" onClose={() => setOpen(false)}><div className="scroll"><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div></Sheet>}</>;
+}
 
 export const Legend = ({ kinds = KINDS }: { kinds?: Kind[] }) => (
   <ul className="legend">{kinds.map((k) => <li key={k}><i className={`dot k-${k}`} />{cap(KIND[k].many)}</li>)}</ul>

@@ -10,8 +10,8 @@ function thickness(w: Work) {
   return Math.round(Math.min(46, 20 + Math.sqrt(hours) * 4.5));
 }
 
-/** A estante do ano: cada obra terminada vira uma lombada. Altura = nota. Contornos vazios = o que falta para a meta. */
-export function Shelf({ items, ghosts }: { items: Completion[]; ghosts: number }) {
+/** A estante do ano: cada obra terminada vira uma lombada. Altura = nota. */
+export function Shelf({ items }: { items: Completion[] }) {
   return (
     <ul className="shelf">
       {items.map(({ entry, exp, date, repeat }) => {
@@ -25,7 +25,6 @@ export function Shelf({ items, ghosts }: { items: Completion[]; ghosts: number }
           </li>
         );
       })}
-      {Array.from({ length: Math.min(ghosts, 60) }, (_, i) => <li key={`g${i}`} aria-hidden="true"><span className="slot" style={{ height: 84 + ((i * 17) % 40) }} /></li>)}
     </ul>
   );
 }

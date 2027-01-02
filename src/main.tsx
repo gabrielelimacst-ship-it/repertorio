@@ -6,12 +6,12 @@ import type { Session } from "@supabase/supabase-js";
 import "@fontsource-variable/roboto-serif/wdth.css";
 import "./app.css";
 import { Art, Logo, type ArtName } from "./components/Art";
-import { Icon } from "./components/ui";
+import { Icon, Pick } from "./components/ui";
 import { LibraryContext, ToastContext, useLoadLibrary, WholeLibraryContext } from "./lib/data";
 import { listenForChoices } from "./lib/rabisco";
 import { keepSteady } from "./lib/steady";
 import { configured, supabase } from "./lib/supabase";
-import { WORLD } from "./lib/format";
+import { KIND_EMOJI, WORLD } from "./lib/format";
 import { only, WorldContext, worldFromHash, WORLDS, type WorldId } from "./lib/world";
 import { Biblioteca } from "./pages/Biblioteca";
 import { Buscar } from "./pages/Buscar";
@@ -40,6 +40,8 @@ function Places() {
   return <HashRouter key={world} basename={`/${world}`}><WorldContext value={WORLDS[world]}><Shell world={world} /></WorldContext></HashRouter>;
 }
 
+const PLACES: [string, string][] = [...(["livros", "filmes", "series"] as const).map((w): [string, string] => [w, `${KIND_EMOJI[WORLDS[w]]} ${WORLD[WORLDS[w]].name}`]), ["tudo", "✨ Tudo junto"], ["", "🏠 Tela de abertura"]];
+
 function Shell({ world }: { world: WorldId }) {
   const kind = WORLDS[world];
   const { data, error, refetch, isFetching } = useLoadLibrary(), { pathname } = useLocation();
@@ -49,8 +51,10 @@ function Shell({ world }: { world: WorldId }) {
   useEffect(() => { if (how !== "POP") scrollTo(0, 0); }, [pathname, how]);
   if (error && !data) return <main className="page"><h1 className="page-title">Não consegui abrir sua biblioteca</h1><p className="note bad">{error.message}</p><p><button className="btn" disabled={isFetching} onClick={() => refetch()}>Tentar de novo</button> <button className="link" onClick={() => supabase.auth.signOut()}>Sair</button></p></main>;
   return (
-    <div className={`world w-${world}`}>
-      <nav className="nav" aria-label="Principal"><a href="#/" className="brand" aria-label="Voltar à entrada"><Icon n="esq" /><Logo />{kind ? WORLD[kind].name : "Tudo junto"}</a>
+    <div className={`world w-${world}`}><div className="edge" aria-hidden="true" />
+      <nav className="nav" aria-label="Principal"><a href="#/" className="brand" aria-label="Voltar à abertura"><Icon n="esq" /><Logo /></a>
+        {/* trocar de categoria mantém a guia; uma obra ou lista aberta é só daquela, então volta ao início */}
+        <Pick label="Categoria" value={world} options={PLACES} onChange={(w) => { location.hash = w ? `#/${w}${pathname !== "/" && NAV.some(([to]) => to === pathname) ? pathname : ""}` : "#/"; }} />
         {NAV.map(([to, label, art]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `${art === "perfil" ? "nav-me" : art ? "nav-m" : "nav-top"}${isActive ? " active" : ""}`}>{art && <Art n={art === "livro" && kind ? kind : art} />}<span>{label}</span></NavLink>)}</nav>
       <main>{data && lib ? <WholeLibraryContext value={data}><LibraryContext value={lib}><Routes>
         <Route path="/" element={<Inicio />} /><Route path="/biblioteca" element={<Biblioteca />} /><Route path="/buscar" element={<Buscar />} /><Route path="/obra/:id" element={<Obra />} />

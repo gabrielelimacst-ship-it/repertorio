@@ -56,7 +56,7 @@ export function Biblioteca() {
         {pick("status", "Status", STATUSES.map((s) => [s, statusLabel(s, kind || "filme")]))}{pick("genero", "Gênero", same(values(base, (e) => e.genres)))}
         {pick("nota", "Nota", [9, 8, 7, 6, 5].map((n) => [String(n), `Nota ${n} ou mais`]))}{pick("quando", kind === "livro" ? "Ano da leitura" : "Ano em que vi", same(values(base, (e) => e.experiences.flatMap((x) => experienceDate(x)?.slice(0, 4) ?? [])).reverse()))}
         {pick("pessoa", kind === "livro" ? "Autoria" : kind === "filme" ? "Direção" : kind === "serie" ? "Criação" : "Pessoas", same(values(base, people)))}{pick("tag", "Tag", same(values(base, (e) => e.tags.map((t) => t.name))))}
-        <button type="button" className="chip" aria-pressed={!!get("fav")} onClick={() => set("fav", get("fav") ? "" : "1")}>Favoritos</button>
+        <button type="button" className="chip" aria-pressed={!!get("fav")} onClick={() => set("fav", get("fav") ? "" : "1")}>🤩 Favoritos</button>
       </div>
       <p className="muted small" role="status">{plural(shown.length, "obra", "obras")}</p>
       {!shown.length && <Empty title="Nada com esses filtros"><button type="button" className="btn small ghost" onClick={clear}>Limpar filtros</button></Empty>}

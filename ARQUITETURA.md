@@ -58,9 +58,10 @@ escolheu, notou ou marcou. Roboto Serif estreita nos títulos. Escala: título 3
 O rabisco é um gesto: aparece em volta do que a pessoa acabou de escolher e some (`src/lib/rabisco.ts`); o que fica marcado é tinta cheia com um traço fino. Nada passa por cima das capas. Os desenhos ficam em `src/brand/` e a fonte é o livro da marca ("Repertô: nova identidade"); `inicio.svg` e `listas.svg` não vêm dele, foram feitos para a barra.
 
 Toda tela começa com o mesmo topo (`Head`: o dia, o título e uma frase). Cada bloco tem uma etiqueta pequena em maiúsculas. Filtros são etiquetas (`Pick`) numa linha
-que desliza, com os escolhidos na frente. No celular o menu flutua: uma cápsula com cinco guias e o Perfil num botão redondo. O Perfil é um menu e cada assunto abre na própria tela (`#/…/perfil/criterios`). Os blocos são folhas de papel sobre a mesa (`--table`), que só aparece nas frestas. Tela vazia sugere um primeiro passo pequeno.
+que desliza, com os escolhidos na frente. No celular o menu flutua: uma cápsula com cinco guias e o Perfil num botão redondo. O Perfil é um menu e cada assunto abre numa janela, com endereço próprio (`#/…/perfil/criterios`). Editar meta, ver a tabela de um gráfico e confirmar antes de apagar também são janelas (`Sheet`).
+Categoria e ano são listas do próprio aparelho, no topo; o ano é o título do Início (`YearTitle`). Emoji acompanha a palavra, nunca fica no lugar dela. Seção sem conteúdo não aparece. Os blocos são folhas de papel sobre a mesa (`--table`), que só aparece nas frestas. Tela vazia sugere um primeiro passo pequeno.
 
-O registro abre no centro da tela, por cima de qualquer tela e só exige a obra.
+O registro abre no centro da tela, por cima de qualquer tela, e só exige a obra.
 
 ## Fases
 

@@ -6,6 +6,8 @@ export const KIND: Record<Kind, { one: string; many: string; fem: boolean; time:
   serie: { one: "série", many: "séries", fem: true, time: "finalizadas" },
   livro: { one: "livro", many: "livros", fem: false, time: "lidos" },
 };
+/** Emoji acompanha a palavra, nunca fica no lugar dela. */
+export const KIND_EMOJI: Record<Kind, string> = { livro: "📚", filme: "🍿", serie: "📺" };
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 export const kindCount = (n: number, k: Kind) => plural(n, KIND[k].one, KIND[k].many);

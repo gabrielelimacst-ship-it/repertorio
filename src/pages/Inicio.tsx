@@ -4,27 +4,21 @@ import { Columns, Legend } from "../components/charts";
 import { RegisterSheet, type Target } from "../components/RegisterSheet";
 import { FilmStrip, SeasonBoard } from "../components/heroes";
 import { Shelf } from "../components/Shelf";
-import { Art } from "../components/Art";
-import { Cover, Empty, Head, WorkCard, YearStepper } from "../components/ui";
+import { Cover, Empty, Emoji, Head, Sheet, WorkCard, yearOptions, YearTitle } from "../components/ui";
 import { experienceDate } from "../domain/rules";
 import { countByKind, goalProgress, inYear, monthly, summary, withoutMonth } from "../domain/stats";
-import type { Entry, Experience } from "../domain/types";
+import type { Entry, Experience, Kind } from "../domain/types";
 import { useLibrary } from "../lib/data";
 import { KIND, kindCount, MONTHS, shortDate, num, plural, statusLabel, today, upTo1, WORLD } from "../lib/format";
 import { useKinds, useWorld } from "../lib/world";
+import { GoalCard } from "./Metas";
 
 export const BLOCKS = { andamento: "Em andamento", ritmo: "Mês a mês", favoritos: "Favoritos", melhores: "Melhores notas" };
+export const BLOCK_EMOJI: Record<Block, string> = { andamento: "⏳", ritmo: "📅", favoritos: "🤩", melhores: "🏆" };
 export type Block = keyof typeof BLOCKS;
 export const blocksOf = (s: { inicio?: string[] }) => (s.inicio?.filter((b) => b in BLOCKS) as Block[] | undefined) ?? (Object.keys(BLOCKS) as Block[]);
 
 export const targetOf = (e: Entry): Target => ({ work_id: e.work_id, title: e.title, kind: e.work.kind, seasons: e.work.seasons, entry: e });
-
-const EMPTY = {
-  filme: ["O rolo ainda está em branco. Cada filme que você assistir vira um quadro aqui.", "Nenhum filme em {ano} ainda."],
-  serie: ["Aqui você vai ver em que temporada parou, série por série.", "Nenhuma série em curso ou com movimento em {ano}."],
-  livro: ["Sua estante começa vazia. Cada livro que você terminar vira uma lombada aqui.", "Nenhum livro terminado em {ano} ainda."],
-  tudo: ["Sua estante começa vazia. Cada filme, série ou livro que você terminar vira uma lombada aqui.", "Nada terminado em {ano} ainda."],
-};
 
 export function Inicio() {
   const lib = useLibrary(), world = useWorld(), kinds = useKinds();
@@ -36,7 +30,8 @@ export function Inicio() {
   const ongoing = lib.entries.filter((e) => e.status === "consumindo");
   const best = [...new Set(items.map((c) => c.entry))].filter((e) => e.score != null).sort((a, b) => b.score! - a.score!).slice(0, 6);
   const favorites = lib.entries.filter((e) => e.is_favorite).slice(-12).reverse();
-  const ghosts = goals.reduce((a, x) => a + x.p.remaining, 0);
+  const [goalOf, setGoalOf] = useState<Kind[]>();
+  const years = yearOptions([...lib.done.map((c) => c.date?.slice(0, 4)), ...lib.goals.map((g) => g.year)], year);
 
   const s = summary(lib.entries, items);
   // séries: primeiro o que está em curso, depois o que teve movimento no ano
@@ -45,9 +40,9 @@ export function Inicio() {
   const seasons = lib.entries.flatMap((e) => e.experiences).filter((x) => x.season_number != null && x.outcome === "concluida" && experienceDate(x)?.startsWith(String(year))).length;
   const extra = world === "livro" ? s.pages > 0 && <><b>{num(s.pages)}</b> páginas</> : world === "filme" ? s.minutes > 0 && <><b>{num(s.minutes / 60)}</b> horas de tela</> : world === "serie" && seasons > 0 && <><b>{seasons}</b> {seasons === 1 ? "temporada" : "temporadas"}</>;
   const registerSeason = (e: Entry, season?: number) => setReg({ target: targetOf(e), season, exp: e.experiences.findLast((x) => x.outcome === "em_andamento" && x.season_number === season) });
-  const filled = world === "serie" ? board.length > 0 : items.length + ghosts > 0;
+  const filled = world === "serie" ? board.length > 0 : items.length > 0;
 
-  const searchLabel = world ? `Buscar ${KIND[world].many}` : "Procurar uma obra";
+  const searchLabel = world ? `Buscar ${KIND[world].many}` : "Buscar obra";
 
   const sections: Record<Block, React.ReactNode> = {
     andamento: world !== "serie" && ongoing.length > 0 && (
@@ -66,29 +61,29 @@ export function Inicio() {
   return (
     <>
       <section className="hero">
-        <Head title="Seu ano" sub="O que passou por você até aqui."><YearStepper year={year} onChange={setYear} /></Head>
+        <Head title={<YearTitle year={year} options={years} onChange={setYear} />} sub="O que passou por você até aqui."><Link className="btn mini-btn" to="/buscar">{searchLabel}</Link></Head>
         <div className="hero-head">
           <p className="counts">{kinds.map((k) => <span key={k}><b>{counts[k]}</b> {counts[k] === 1 ? KIND[k].one : KIND[k].many}</span>)}{extra && <span>{extra}</span>}</p>
-          {filled && <Link className="btn" to="/buscar">{searchLabel}</Link>}
         </div>
-        <section className="card"><h2 className="goals-title">Metas do ano</h2>
+        <section className="card"><h2 className="goals-title"><Emoji>🎯</Emoji> Metas do ano</h2>
         <div className="goals">
           {goals.map(({ g, p }) => (
-            <Link to="/metas" key={g.kind} className="goal"><span><b>{p.done}</b> de {kindCount(g.target, g.kind)}</span>
+            <button type="button" key={g.kind} className="goal" onClick={() => setGoalOf([g.kind])}><span><b>{p.done}</b> de {kindCount(g.target, g.kind)}</span>
               <span className={`meter k-${g.kind}`} role="img" aria-label={`${p.pct}%`}><i style={{ width: `${Math.min(100, p.pct)}%` }} /></span>
-              <small className="muted">{p.remaining === 0 ? "Meta cumprida" : p.perMonth == null ? `Fechou em ${p.pct}%` : `Faltam ${p.remaining}, cerca de ${upTo1(p.perMonth)} por mês`}</small></Link>
+              <small className="muted">{p.remaining === 0 ? "Meta cumprida 🎉" : p.perMonth == null ? `Fechou em ${p.pct}%` : `Faltam ${p.remaining}, cerca de ${upTo1(p.perMonth)} por mês`}</small></button>
           ))}
-          {!goals.length && <p className="muted">Nenhuma meta para {year}. <Link to="/metas">Definir uma</Link>, se quiser.</p>}
+          {!goals.length && <p className="muted">Nenhuma meta para {year}. <button type="button" className="link" onClick={() => setGoalOf(kinds)}>Definir uma</button>, se quiser.</p>}
         </div></section>
-        <div className="stage card">
-          {filled ? world === "filme" ? <FilmStrip items={items} empty={ghosts} /> : world === "serie" ? <SeasonBoard entries={board} onRegister={registerSeason} /> : <Shelf items={items} ghosts={ghosts} /> : <div className="shelf-empty"><Art n="sofa" /><p>{EMPTY[world ?? "tudo"][lib.entries.length ? 1 : 0].replace("{ano}", String(year))}</p><Link className="btn" to="/buscar">{searchLabel}</Link></div>}
-          {items.length > 0 && (!world || world === "livro") && <div className="hero-foot">{!world && <Legend />}<p>Quanto mais alta a lombada, maior a nota. Quanto mais larga, mais tempo.{ghosts > 0 && " Os contornos são o que falta para as metas."}{world === "livro" && items.some((c) => c.entry.is_favorite) && " As vermelhas são as suas favoritas."}</p></div>}
-        </div>
+        {filled && <div className="stage card">
+          {world === "filme" ? <FilmStrip items={items} /> : world === "serie" ? <SeasonBoard entries={board} onRegister={registerSeason} /> : <Shelf items={items} />}
+          {items.length > 0 && (!world || world === "livro") && <div className="hero-foot">{!world && <Legend />}<p>Quanto mais alta a lombada, maior a nota. Quanto mais larga, mais tempo.{world === "livro" && items.some((c) => c.entry.is_favorite) && " As vermelhas são as suas favoritas."}</p></div>}
+        </div>}
       </section>
       <div className="page blocks">
-        {blocksOf(lib.profile.settings).map((b) => sections[b] && <section key={b} className={`block b-${b}`}><h2>{b === "andamento" && world ? WORLD[world].ongoing : BLOCKS[b]}{b === "ritmo" || b === "melhores" ? <small> em {year}</small> : null}</h2>{sections[b]}</section>)}
-        {!lib.entries.length && <Empty title="Comece por um só"><p>{world === "livro" ? "O último livro que você leu já serve." : world === "filme" ? "O último filme que você viu já serve." : world === "serie" ? "A última série que você viu já serve." : "A última coisa que você viu ou leu já serve."} O resto entra quando der vontade.</p></Empty>}
+        {blocksOf(lib.profile.settings).map((b) => sections[b] && <section key={b} className={`block b-${b}`}><h2><Emoji>{b === "andamento" && world === "livro" ? "📖" : BLOCK_EMOJI[b]}</Emoji> {b === "andamento" && world ? WORLD[world].ongoing : BLOCKS[b]}{b === "ritmo" || b === "melhores" ? <small> em {year}</small> : null}</h2>{sections[b]}</section>)}
+        {!lib.entries.length && <Empty draw title="Comece por um só"><p>{world === "livro" ? "O último livro que você leu já serve." : world === "filme" ? "O último filme que você viu já serve." : world === "serie" ? "A última série que você viu já serve." : "A última coisa que você viu ou leu já serve."} O resto entra quando der vontade.</p><Link className="btn small" to="/buscar">{searchLabel}</Link></Empty>}
       </div>
+      {goalOf && <Sheet title={`Meta de ${year}`} onClose={() => setGoalOf(undefined)}>{goalOf.map((k) => <GoalCard key={k} kind={k} year={year} />)}</Sheet>}
       {reg && <RegisterSheet target={reg.target} exp={reg.exp} season={reg.season} finish={!!reg.exp} onClose={() => setReg(undefined)} />}
     </>
   );
