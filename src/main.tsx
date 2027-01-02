@@ -4,11 +4,11 @@ import { createRoot } from "react-dom/client";
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import "@fontsource-variable/roboto-serif/wdth.css";
-import "@fontsource/reenie-beanie/latin.css";
 import "./app.css";
 import { Art, Logo, type ArtName } from "./components/Art";
 import { Icon } from "./components/ui";
 import { LibraryContext, ToastContext, useLoadLibrary, WholeLibraryContext } from "./lib/data";
+import { listenForChoices } from "./lib/rabisco";
 import { keepSteady } from "./lib/steady";
 import { configured, supabase } from "./lib/supabase";
 import { WORLD } from "./lib/format";
@@ -45,7 +45,6 @@ function Shell({ world }: { world: WorldId }) {
   const { data, error, refetch, isFetching } = useLoadLibrary(), { pathname } = useLocation();
   const lib = useMemo(() => data && only(data, kind), [data, kind]);
   const how = useNavigationType();
-  useEffect(() => localStorage.setItem("mundo", world), [world]); // a entrada circula onde você esteve
   // tela nova começa no topo; ao voltar, o navegador devolve à posição em que você estava
   useEffect(() => { if (how !== "POP") scrollTo(0, 0); }, [pathname, how]);
   if (error && !data) return <main className="page"><h1 className="page-title">Não consegui abrir sua biblioteca</h1><p className="note bad">{error.message}</p><p><button className="btn" disabled={isFetching} onClick={() => refetch()}>Tentar de novo</button> <button className="link" onClick={() => supabase.auth.signOut()}>Sair</button></p></main>;
@@ -83,6 +82,7 @@ function App() {
 }
 
 keepSteady();
+listenForChoices();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>{configured ? <QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider> : <FaltaConfigurar />}</StrictMode>,
 );

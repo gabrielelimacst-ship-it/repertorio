@@ -48,14 +48,14 @@ e um visitante. Fotos ficam em um espaço privado, com links que expiram em uma 
 
 ## Telas
 
-A primeira visita do dia abre no verbete ("abertura do dia"). Depois, a entrada tem três portas: **Livros, Filmes e Séries**. Cada uma abre um ambiente com vocabulário e tela inicial próprios
+Ao abrir o app, o nome e a definição de dicionário aparecem e somem (um toque adianta). Ficam três desenhos, as três portas: **Livros, Filmes e Séries**. Cada uma abre um ambiente com vocabulário e tela inicial próprios
 (estante, película e quadro de temporadas), e só mostra o que é daquela categoria. "Ver tudo junto" reúne as três, para as listas que misturam.
 O banco não muda: cada ambiente é um filtro sobre a mesma biblioteca (`src/lib/world.ts`), escolhido pelo endereço (`#/filmes`, `#/series`, `#/livros`, `#/tudo`).
 
 Dentro de cada um: Início (a estante e as metas do ano) · Biblioteca · Buscar · Diário · Listas e coleções · Números · Metas · Perfil · página da obra.
 Visual: **preto é do app, vermelho é seu.** Papel branco, tinta `#161514`, mesa `#DADCDA` e a caneta `#C41A29` (`#FF5A5F` sobre preto) só no que a pessoa
-escolheu, notou ou marcou. Roboto Serif estreita nos títulos; Reenie Beanie só na abertura do dia. O círculo de caneta marca a escolha, um por grupo, e nada passa
-por cima das capas. Os desenhos ficam em `src/brand/` e a fonte é o livro da marca ("Repertô: nova identidade"); `inicio.svg` e `listas.svg` não vêm dele, foram feitos para a barra.
+escolheu, notou ou marcou. Roboto Serif estreita nos títulos. Escala: título 30, seção 20, texto 15, apoio 13, campos 16 (abaixo disso o iPhone dá zoom), traços de 1px.
+O rabisco é um gesto: aparece em volta do que a pessoa acabou de escolher e some (`src/lib/rabisco.ts`); o que fica marcado é tinta cheia com um traço fino. Nada passa por cima das capas. Os desenhos ficam em `src/brand/` e a fonte é o livro da marca ("Repertô: nova identidade"); `inicio.svg` e `listas.svg` não vêm dele, foram feitos para a barra.
 
 O registro abre por cima de qualquer tela e só exige a obra.
 

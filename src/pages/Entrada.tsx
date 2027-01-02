@@ -1,45 +1,49 @@
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Art, Logo } from "../components/Art";
-import { experienceDate, KINDS } from "../domain/rules";
-import { completions, countByKind, inYear } from "../domain/stats";
 import { useLoadLibrary } from "../lib/data";
-import { cap, KIND, today } from "../lib/format";
+import { cap, KIND } from "../lib/format";
+import { scribble } from "../lib/rabisco";
 import { WORLD_OF } from "../lib/world";
 
-/** A primeira visita do dia abre no verbete; as seguintes vão direto ao que interessa. */
+const READ = 3300, LEAVE = 350; // READ = 2,6 s de leitura + 0,7 s sumindo (ver .opening no CSS)
+let seen = false; // a abertura toca uma vez a cada vez que o app é aberto; voltar de uma categoria não repete
+
+/** O nome e a definição aparecem, somem, e surgem os três desenhos. Um toque adianta. */
 export function Entrada() {
-  const [opened, setOpened] = useState(() => localStorage.getItem("abertura") === today());
-  return opened ? <Home /> : (
-    <main className="opening">
+  useLoadLibrary(); // já vai buscando a biblioteca enquanto a abertura toca
+  const [step, setStep] = useState<"opening" | "out" | "home">(seen ? "home" : "opening");
+  useEffect(() => {
+    if (step === "home") { seen = true; return; }
+    const t = setTimeout(() => setStep("home"), step === "out" ? LEAVE : READ);
+    return () => clearTimeout(t);
+  }, [step]);
+  useEffect(() => {
+    if (step !== "opening") return;
+    const skip = () => setStep("out");
+    addEventListener("keydown", skip);
+    return () => removeEventListener("keydown", skip);
+  }, [step]);
+  return step === "home" ? <Home /> : (
+    <main className={step === "out" ? "opening out" : "opening"} onClick={() => setStep("out")}>
       <h1><Logo /></h1>
-      <p><i>s.m.</i> Conjunto de obras que uma pessoa <mark>conhece a fundo.</mark></p>
-      <p className="hand">devorou, largou no meio ou jura que leu</p>
-      <p><b>Ex.:</b> Tenho um repertô <mark>vasto.</mark></p>
-      <p className="hand">com 9 séries pela metade</p>
-      <button type="button" className="btn" onClick={() => { localStorage.setItem("abertura", today()); setOpened(true); }}>Abrir o meu</button>
+      <p><i>s.m.</i> Conjunto de obras que uma pessoa conhece a fundo.</p>
     </main>
   );
 }
 
-function Home() {
-  const { data, error, refetch, isFetching } = useLoadLibrary();
-  const year = Number(today().slice(0, 4)), counts = data && countByKind(inYear(completions(data.entries), year));
-  const here = localStorage.getItem("mundo");
-  // a última vez que a pessoa escreveu algo sobre uma obra
-  const last = data?.entries.flatMap((e) => e.experiences.map((x) => ({ e, text: x.comments || x.impressions, at: experienceDate(x) ?? "" }))).filter((n) => n.text).sort((a, b) => b.at.localeCompare(a.at))[0];
-  return (
-    <main className="home">
-      <header className="home-head"><h1><Logo /><span className="sr">: escolha livros, filmes ou séries</span></h1><a href="#/tudo/perfil" aria-label="Perfil"><Art n="perfil" /></a></header>
-      <nav className="rows" aria-label="Categorias">{(["livro", "filme", "serie"] as const satisfies typeof KINDS).map((k) => {
-        const now = data?.entries.filter((e) => e.work.kind === k && e.status === "consumindo").length ?? 0;
-        return (
-          <a key={k} href={`#/${WORLD_OF[k]}`} className={here === WORLD_OF[k] ? "row on" : "row"}><b>{cap(KIND[k].many)}</b>
-            <span>{counts && <><big>{counts[k]}<span className="sr"> em {year}</span></big>{now > 0 && <small>{now} no meio</small>}</>}</span><Art n={k} /></a>
-        );
-      })}</nav>
-      {last && <a className="last" href={`#/${WORLD_OF[last.e.work.kind]}/obra/${last.e.work_id}`}>Sua última nota<b>{last.e.title}</b><q>{last.text}</q></a>}
-      <footer className="home-foot">{error && !data ? <><p role="alert">{error.message}</p><button type="button" className="btn ghost" disabled={isFetching} onClick={() => refetch()}>Tentar de novo</button></> : <>
-        <a className="btn ghost" href="#/tudo/buscar">Acrescentar</a><p><a href="#/tudo">Ver tudo junto</a></p></>}</footer>
-    </main>
-  );
+/** Deixa o rabisco aparecer em volta do desenho antes de trocar de tela. */
+function choose(e: MouseEvent<HTMLAnchorElement>) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  e.preventDefault();
+  const { hash } = e.currentTarget;
+  scribble(e.currentTarget);
+  setTimeout(() => { location.hash = hash; }, 420);
 }
+
+const Home = () => (
+  <main className="home">
+    <h1 className="sr">Repertô: escolha livros, filmes ou séries</h1>
+    <nav className="rows" aria-label="Categorias">{(["livro", "filme", "serie"] as const).map((k) => <a key={k} href={`#/${WORLD_OF[k]}`} className="row" onClick={choose}><Art n={k} />{cap(KIND[k].many)}</a>)}</nav>
+    <footer className="home-foot"><a href="#/tudo">Ver tudo junto</a><a href="#/tudo/perfil">Perfil</a></footer>
+  </main>
+);
