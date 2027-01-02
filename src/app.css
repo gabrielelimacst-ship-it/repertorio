@@ -206,6 +206,6 @@ p .link { padding: 0; }
 @media (max-width: 350px) { .world .nav { padding-inline: 12px; } .nav .pick { font-size: 13px; padding: 0 9px; } .nav a.nav-top { padding: 0 5px; } }
 
 /* cartão para compartilhar: a prévia sobre a mesa */
-.obra header .share { margin-top: 14px; gap: 8px; } .history-head .link + .link { margin-left: 0; }
+.history-head .link + .link { margin-left: 0; }
 .card-stage { display: grid; place-items: center; height: min(42dvh, 440px); margin: 12px 0; padding: 14px; background: var(--table); } .card-stage img { display: block; box-shadow: 0 0 0 1px var(--line); max-width: 100%; height: 100%; min-height: 0; object-fit: contain; transition: opacity .15s; } .card-stage[aria-busy="true"] img { opacity: .6; }
 .share-foot .btn { flex: 1 0 auto; padding-inline: 14px; } .card-text { margin-top: 12px; } .sheet-foot a[aria-disabled="true"] { opacity: .5; }

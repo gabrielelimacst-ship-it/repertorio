@@ -61,7 +61,7 @@ Toda tela começa com o mesmo topo (`Head`: o dia, o título e uma frase). Cada 
 que desliza, com os escolhidos na frente. No celular o menu flutua: uma cápsula com cinco guias e o Perfil num botão redondo. O Perfil é um menu e cada assunto abre numa janela, com endereço próprio (`#/…/perfil/criterios`). Editar meta, ver a tabela de um gráfico e confirmar antes de apagar também são janelas (`Sheet`).
 Categoria e ano são listas do próprio aparelho, no topo; o ano é o título do Início (`YearTitle`). Emoji acompanha a palavra, nunca fica no lugar dela. Seção sem conteúdo não aparece. O botão de voltar leva à tela anterior, mesmo entre categorias (`lib/trail.ts`). Cada tela entra pelo lado para onde se vai (`.screen`, em `main.tsx`). Os blocos são folhas de papel sobre a mesa (`--table`), que só aparece nas frestas. Tela vazia sugere um primeiro passo pequeno.
 
-**Compartilhar.** Na página da obra, "Compartilhar" transforma um registro em imagem para o Instagram: story só com letras, story com capa, post ou, para o que foi largado, o story "Larguei".
+**Compartilhar.** Em "Suas experiências", o link "Compartilhar" de cada registro transforma um registro em imagem para o Instagram: story só com letras, story com capa, post ou, para o que foi largado, o story "Larguei".
 O desenho é feito no aparelho (`lib/card.ts`, com as medidas do livro da marca) e sai pela lista de apps do celular; o app não publica nem salva nada. `cartaz-*.woff2` são cortes fixos da Roboto Serif
 (50% e 85% de largura), porque nem todo navegador estreita fonte variável dentro de imagem. As capas do Google não podem ser copiadas por outro site, então passam por `/capa-google` (`vercel.json`), que só entrega aquela imagem e não executa nada.
 

@@ -34,7 +34,6 @@ function Detail({ entry }: { entry: Entry }) {
   const ongoing = entry.experiences.findLast((e) => e.outcome === "em_andamento");
   const rated = entry.experiences.filter((e) => e.season_number == null && experienceScore(e) != null);
   const last = rated[rated.length - 1], rating = last && currentRating(last);
-  const toShow = entry.experiences.findLast(shareable);
   const editions = kind === "livro" ? otherEditions(lib.entries, w, entry.work_id) : [];
   const inLists = lib.curations.filter((c) => c.curation_items.some((i) => i.work_id === entry.work_id));
   const facts: [string, React.ReactNode][] = ([
@@ -56,8 +55,7 @@ function Detail({ entry }: { entry: Entry }) {
 
       <div className="obra-main">
         <header><KindMark kind={kind} /><h1>{entry.title}</h1><p className="lead">{byline(w)}</p>
-          <p className="muted">{entry.genres.join(", ")}{entry.custom_genres && <span className="yours">seus gêneros</span>}</p>
-          {toShow && <button type="button" className="btn small ghost share" onClick={() => setShare(toShow)}><Icon n="enviar" /> Compartilhar</button>}</header>
+          <p className="muted">{entry.genres.join(", ")}{entry.custom_genres && <span className="yours">seus gêneros</span>}</p></header>
 
         {rating && <section><h2>Sua nota</h2>
           <div className="composition"><p className="big-score">{score(ratingValue(rating))}<small>{experienceDate(last) ? whenLabel(last, true) : "Sem data"}{rating.manual_score != null && rating.weighted_score != null && `, dada por você. A média dos critérios é ${score(rating.weighted_score)}`}</small></p>
