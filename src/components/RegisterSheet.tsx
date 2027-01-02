@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { bookMode } from "../domain/bookmode";
 import { currentRating, experienceDate, isFinished, statusAfter, weightedScore } from "../domain/rules";
 import type { Entry, Experience, Kind, Outcome, Season, Status } from "../domain/types";
-import { removePhotos, save, uploadPhoto, useAction, usePhotoUrls, useWholeLibrary, type RatingInput } from "../lib/data";
+import { removePhotos, save, uploadPhoto, useAction, useBookStars, usePhotoUrls, useWholeLibrary, type RatingInput } from "../lib/data";
 import { outcomeLabel, score, statusLabel, STATUSES, today } from "../lib/format";
 import { BookReview } from "./BookReview";
 import { Confirm, Icon, Sheet, Tabs } from "./ui";
@@ -90,6 +90,7 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
   // como no Ninho: avalia-se o livro depois de terminar (ou largar), não no meio
   const review = stars && (outcome !== "em_andamento" || Object.keys(scores).length > 0);
   const rate = (id: string, v: number | null) => { setRated(true); setScores(({ [id]: _, ...rest }) => (v == null ? rest : { ...rest, [id]: v })); };
+  const preparing = useBookStars(read);
   const toStars = useAction(() => save.bookMode("estrelas", lib), "Livros agora são avaliados com estrelas.");
 
   const { run, busy } = useAction(async () => {
@@ -148,7 +149,8 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
           </label>
         </div>
 
-        {review && <BookReview criteria={criteria} scores={scores} average={average} analysis={f.comments} reaction={reaction} onScore={rate} onAnalysis={(comments) => setF({ ...f, comments })} onReaction={setReaction} />}
+        {review && preparing && <p className="muted">Preparando as estrelas…</p>}
+        {review && !preparing && <BookReview canReact={lib.canReact} criteria={criteria} scores={scores} average={average} analysis={f.comments} reaction={reaction} onScore={rate} onAnalysis={(comments) => setF({ ...f, comments })} onReaction={setReaction} />}
         {(!stars || manual != null) && <ScoreSlider id="nota-geral" label="Nota" value={manual ?? null} onChange={(v) => { setManual(v); setRated(true); }}
           hint={manual == null ? (average == null ? "opcional" : `média dos critérios: ${score(average)}`) : average == null ? undefined : `vale mais que a média (${score(average)})`} />}
         {!stars && <details className="more" open={Object.keys(scores).length > 0 || undefined}>

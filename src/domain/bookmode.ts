@@ -12,7 +12,7 @@ export function reactionFor(score: number | null): string | null {
 }
 
 export type BookMode = "estrelas" | "barras";
-export const bookMode = (p: Profile): BookMode => p.settings.livros?.modo ?? "barras";
+export const bookMode = (p: Profile): BookMode => p.settings.livros?.modo ?? "estrelas";
 
 /** Trocar de modo guarda os critérios em uso e traz de volta os do outro. Nada é apagado, e as notas antigas não mudam. */
 export function switchMode(to: BookMode, settings: Profile["settings"], criteria: Criterion[], newId: () => string) {

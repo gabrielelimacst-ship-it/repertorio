@@ -18,6 +18,7 @@ São cinco passos, e dá para parar entre um e outro: nada se perde.
    Se aparecer só o nome do arquivo, foi copiado o endereço e não o conteúdo.
 4. Se o Supabase avisar que há uma operação "destrutiva", confira se está no projeto do Repertório e confirme: o script só retira permissões, não apaga dados.
 5. Deve aparecer "Success". Rode uma vez só: na segunda, ele avisa que as tabelas já existem.
+6. Faça o mesmo com [este segundo arquivo](https://github.com/gabrielelimacst-ship-it/repertorio/blob/main/supabase/migrations/20270102000000_reacao.sql), que é curto. Ele acrescenta a reação "No fim das contas…" dos livros. Este pode ser executado mais de uma vez.
 
 ## 3. Publicar a função `catalogo`
 

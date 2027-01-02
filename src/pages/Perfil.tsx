@@ -3,7 +3,7 @@ import { Icon, Tabs } from "../components/ui";
 import { bookMode, type BookMode } from "../domain/bookmode";
 import { KINDS } from "../domain/rules";
 import type { Criterion, Kind } from "../domain/types";
-import { save, useAction, useWholeLibrary } from "../lib/data";
+import { save, useAction, useBookStars, useWholeLibrary } from "../lib/data";
 import { cap, KIND, today } from "../lib/format";
 import { supabase } from "../lib/supabase";
 import { useWorld } from "../lib/world";
@@ -13,6 +13,7 @@ export function Perfil() {
   const lib = useWholeLibrary(), world = useWorld(), [kind, setKind] = useState<Kind>(world ?? "filme"), [name, setName] = useState(lib.profile.display_name);
   const [theme, setTheme] = useState<string>(localStorage.getItem("tema") ?? "auto");
   const profile = useAction(save.profile), criterion = useAction(save.criterion), mode = useAction((m: BookMode) => save.bookMode(m, lib), "Pronto. Os outros critérios ficaram guardados.");
+  useBookStars(kind === "livro");
   const blocks = blocksOf(lib.profile.settings);
   const setBlocks = (inicio: Block[]) => profile.run({ id: lib.profile.id, settings: { ...lib.profile.settings, inicio } });
   const move = (i: number, d: number) => { const b = [...blocks]; [b[i], b[i + d]] = [b[i + d], b[i]]; setBlocks(b); };
@@ -20,7 +21,7 @@ export function Perfil() {
   const criteria = lib.criteria.filter((c) => c.kind === kind), active = criteria.filter((c) => !c.archived), archived = criteria.filter((c) => c.archived);
 
   function exportAll() {
-    const { byId: _, done: __, activities: ___, ...data } = lib;
+    const { byId: _, done: __, activities: ___, canReact: ____, ...data } = lib;
     const url = URL.createObjectURL(new Blob([JSON.stringify({ exportado_em: new Date().toISOString(), ...data }, null, 2)], { type: "application/json" }));
     Object.assign(document.createElement("a"), { href: url, download: `repertorio-${today()}.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);

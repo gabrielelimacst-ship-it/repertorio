@@ -1,6 +1,6 @@
 import { switchMode, type BookMode } from "../domain/bookmode";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { byDate, entryScore } from "../domain/rules";
 import { completions, type Completion } from "../domain/stats";
 import type { Activity, Criterion, Curation, Entry, Experience, Goal, Profile, Rating, Tag, UserWork, Work } from "../domain/types";
@@ -23,10 +23,12 @@ type Row = UserWork & { works: Work; work_tags: { tag_id: string }[] };
 export interface Library {
   profile: Profile; entries: Entry[]; byId: Map<string, Entry>; done: Completion[];
   criteria: Criterion[]; tags: Tag[]; curations: Curation[]; goals: Goal[]; activities: Activity[];
+  /** falso enquanto o banco não tiver o campo da reação (migração 20270102000000_reacao.sql) */
+  canReact: boolean;
 }
 
 async function load(): Promise<Library> {
-  const [profile, rows, exps, ratings, criteria, tags, curations, goals, activities] = await Promise.all([
+  const [profile, rows, exps, ratings, criteria, tags, curations, goals, activities, canReact] = await Promise.all([
     supabase.from("profiles").select("*").single().then((r) => check(r) as Profile),
     all<Row>("user_works", "*, works(*, seasons(*), work_external_ids(provider, external_id)), work_tags(tag_id)", ["added_at", "work_id"]),
     all<Experience>("experiences", "*", ["created_at", "id"]),
@@ -36,6 +38,7 @@ async function load(): Promise<Library> {
     all<Curation>("curations", "*, curation_items(*)", ["created_at", "id"]),
     all<Goal>("goals", "*", ["year", "kind"]),
     supabase.from("activities").select("*").order("id", { ascending: false }).limit(120).then((r) => check(r) as Activity[]),
+    supabase.from("experiences").select("reaction").limit(1).then((r) => r.error?.code !== "42703"),
   ]);
   const ratingsOf = Map.groupBy(ratings, (r) => r.experience_id), expsOf = Map.groupBy(exps, (e) => e.work_id);
   const tag = new Map(tags.map((t) => [t.id, t]));
@@ -47,7 +50,20 @@ async function load(): Promise<Library> {
       genres: uw.custom_genres ?? works.genres, tags: work_tags.flatMap((t) => tag.get(t.tag_id) ?? []), experiences, score: entryScore(experiences),
     };
   });
-  return { profile, entries, byId: new Map(entries.map((e) => [e.work_id, e])), done: completions(entries), criteria, tags, curations, goals, activities };
+  return { profile, entries, byId: new Map(entries.map((e) => [e.work_id, e])), done: completions(entries), criteria, tags, curations, goals, activities, canReact };
+}
+
+/** Livros começam nas estrelas: na primeira vez, cria os cinco critérios e guarda os outros. Quem já escolheu um jeito fica com ele. */
+let preparing = false;
+export function useBookStars(active: boolean) {
+  const lib = useWholeLibrary(), { run } = useAction(() => save.bookMode("estrelas", lib));
+  const needed = active && !lib.profile.settings.livros;
+  useEffect(() => {
+    if (!needed || preparing) return;
+    preparing = true;
+    run().finally(() => { preparing = false; });
+  }, [needed]); // eslint-disable-line react-hooks/exhaustive-deps
+  return needed;
 }
 
 export const useLoadLibrary = () => useQuery({ queryKey: ["biblioteca"], queryFn: load, staleTime: 60_000 });
