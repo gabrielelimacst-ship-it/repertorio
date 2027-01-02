@@ -53,7 +53,7 @@ A entrada tem três portas: **Livros, Filmes e Séries**. Cada uma abre um ambie
 O banco não muda: cada ambiente é um filtro sobre a mesma biblioteca (`src/lib/world.ts`), escolhido pelo endereço (`#/filmes`, `#/series`, `#/livros`, `#/tudo`).
 
 Dentro de cada um: Início (a estante e as metas do ano) · Biblioteca · Buscar · Diário · Listas e coleções · Números · Metas · Perfil · página da obra.
-O visual é provisório até existir a identidade: Montserrat, tons de cinza e cor só para distinguir as categorias.
+Visual: uma cor chapada por categoria (livros amarelo, filmes rosa, séries azul; creme para o que mistura), preto forte, Montserrat pesada e linhas finas.
 
 O registro abre por cima de qualquer tela e só exige a obra.
 
