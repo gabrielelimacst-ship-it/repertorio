@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Icon, Tabs } from "../components/ui";
+import { bookMode, type BookMode } from "../domain/bookmode";
 import { KINDS } from "../domain/rules";
 import type { Criterion, Kind } from "../domain/types";
 import { save, useAction, useWholeLibrary } from "../lib/data";
@@ -11,7 +12,7 @@ import { BLOCKS, blocksOf, type Block } from "./Inicio";
 export function Perfil() {
   const lib = useWholeLibrary(), world = useWorld(), [kind, setKind] = useState<Kind>(world ?? "filme"), [name, setName] = useState(lib.profile.display_name);
   const [theme, setTheme] = useState<string>(localStorage.getItem("tema") ?? "auto");
-  const profile = useAction(save.profile), criterion = useAction(save.criterion);
+  const profile = useAction(save.profile), criterion = useAction(save.criterion), mode = useAction((m: BookMode) => save.bookMode(m, lib), "Pronto. Os outros critérios ficaram guardados.");
   const blocks = blocksOf(lib.profile.settings);
   const setBlocks = (inicio: Block[]) => profile.run({ id: lib.profile.id, settings: { ...lib.profile.settings, inicio } });
   const move = (i: number, d: number) => { const b = [...blocks]; [b[i], b[i + d]] = [b[i + d], b[i]]; setBlocks(b); };
@@ -33,6 +34,7 @@ export function Perfil() {
 
       <section className="block"><h2>Critérios de avaliação</h2><p className="muted">Peso 2 vale o dobro na média. Mudanças valem para as próximas notas; as antigas ficam como foram dadas.</p>
         <Tabs label="Categoria" value={kind} onChange={setKind} options={KINDS.map((k) => [k, cap(KIND[k].many)])} />
+        {kind === "livro" && <div className="field"><span>Como avaliar livros</span><Tabs label="Como avaliar livros" value={bookMode(lib.profile)} onChange={(m) => { if (!mode.busy && m !== bookMode(lib.profile)) mode.run(m); }} options={[["estrelas", "Estrelas, como no Ninho"], ["barras", "Barras de 0 a 10"]]} /><small className="muted">Cada jeito tem os próprios critérios. Trocar não muda as notas que você já deu.</small></div>}
         <ul className="criteria">{active.map((c) => <CriterionRow key={c.id} c={c} onSave={criterion.run} />)}</ul>
         <form className="inline" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget, n = String(new FormData(f).get("n")).trim(); if (n) criterion.run({ kind, name: n, position: Math.max(0, ...criteria.map((c) => c.position)) + 1 }).then(() => f.reset()); }}><input name="n" maxLength={60} placeholder="Novo critério" aria-label="Novo critério" /><button className="btn small ghost">Adicionar</button></form>
         {archived.length > 0 && <p className="muted small">Guardados: {archived.map((c) => <button type="button" key={c.id} className="chip" onClick={() => criterion.run({ id: c.id, archived: false })}>{c.name} +</button>)}</p>}

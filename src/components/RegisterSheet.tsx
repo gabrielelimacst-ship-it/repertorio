@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { bookMode } from "../domain/bookmode";
 import { currentRating, experienceDate, isFinished, statusAfter, weightedScore } from "../domain/rules";
 import type { Entry, Experience, Kind, Outcome, Season, Status } from "../domain/types";
 import { removePhotos, save, uploadPhoto, useAction, usePhotoUrls, useWholeLibrary, type RatingInput } from "../lib/data";
 import { outcomeLabel, score, statusLabel, STATUSES, today } from "../lib/format";
+import { BookReview } from "./BookReview";
 import { Confirm, Icon, Sheet, Tabs } from "./ui";
 
 export interface Target { work_id: string; title: string; kind: Kind; seasons: Season[]; entry?: Entry }
@@ -69,6 +71,7 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
   });
   const [scores, setScores] = useState<Record<string, number>>(() => Object.fromEntries(old?.rating_scores.map((s) => [s.criterion_id, s.score]) ?? []));
   const [manual, setManual] = useState<number | null>(old?.manual_score ?? null);
+  const [reaction, setReaction] = useState<string | null>(exp?.reaction ?? null);
   const [rated, setRated] = useState(false);
   const [tags, setTags] = useState("");
   const [photos, setPhotos] = useState(exp?.photos ?? []);
@@ -83,6 +86,11 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
   const finishedBefore = entry?.experiences.some((e) => e.id !== exp?.id && isFinished(e)) ?? false;
   const suggested = statusAfter(outcome, seasonNumber, entry?.status, finishedBefore);
   const read = kind === "livro";
+  const stars = read && bookMode(lib.profile) === "estrelas";
+  // como no Ninho: avalia-se o livro depois de terminar (ou largar), não no meio
+  const review = stars && (outcome !== "em_andamento" || Object.keys(scores).length > 0);
+  const rate = (id: string, v: number | null) => { setRated(true); setScores(({ [id]: _, ...rest }) => (v == null ? rest : { ...rest, [id]: v })); };
+  const toStars = useAction(() => save.bookMode("estrelas", lib), "Livros agora são avaliados com estrelas.");
 
   const { run, busy } = useAction(async () => {
     const uploaded: string[] = [];
@@ -93,6 +101,8 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
         season_number: seasonNumber, outcome, started_on: outcome === "em_andamento" ? when || null : started || null, finished_on: outcome === "em_andamento" ? null : when || null,
         at_time: f.at_time || null, company: text(f.company), place: text(f.place), platform: text(f.platform), mood: text(f.mood),
         impressions: text(f.impressions), comments: text(f.comments), quotes: f.quotes.split("\n").map((q) => q.trim()).filter(Boolean), photos: [...photos, ...uploaded],
+        // só vai quando há o que gravar
+        ...(reaction !== (exp?.reaction ?? null) ? { reaction } : {}),
       };
       const rating: RatingInput = { scores, manual };
       const tagList = tags.split(",").map((t) => t.trim()).filter(Boolean);
@@ -138,22 +148,24 @@ export function RegisterSheet({ target, exp, season, finish, onClose }: { target
           </label>
         </div>
 
-        <ScoreSlider id="nota-geral" label="Nota" value={manual ?? null} onChange={(v) => { setManual(v); setRated(true); }}
-          hint={manual == null ? (average == null ? "opcional" : `média dos critérios: ${score(average)}`) : average == null ? undefined : `vale mais que a média (${score(average)})`} />
-        <details className="more" open={Object.keys(scores).length > 0 || undefined}>
+        {review && <BookReview criteria={criteria} scores={scores} average={average} analysis={f.comments} reaction={reaction} onScore={rate} onAnalysis={(comments) => setF({ ...f, comments })} onReaction={setReaction} />}
+        {(!stars || manual != null) && <ScoreSlider id="nota-geral" label="Nota" value={manual ?? null} onChange={(v) => { setManual(v); setRated(true); }}
+          hint={manual == null ? (average == null ? "opcional" : `média dos critérios: ${score(average)}`) : average == null ? undefined : `vale mais que a média (${score(average)})`} />}
+        {!stars && <details className="more" open={Object.keys(scores).length > 0 || undefined}>
           <summary>Avaliar por critérios</summary>
           {criteria.map((c) => (
             <ScoreSlider key={c.id} id={`c-${c.id}`} label={c.name} hint={c.weight !== 1 ? `peso ${c.weight.toLocaleString("pt-BR")}` : undefined} value={scores[c.id] ?? null}
-              onChange={(v) => { setRated(true); setScores(({ [c.id]: _, ...rest }) => (v == null ? rest : { ...rest, [c.id]: v })); }} />
+              onChange={(v) => rate(c.id, v)} />
           ))}
           <p className="muted small">O que você não avaliar fica fora da média. Critérios e pesos se ajustam no Perfil.</p>
-        </details>
+          {read && <button type="button" className="link small" disabled={toStars.busy} onClick={() => toStars.run()}>Avaliar livros com estrelas, como no Ninho</button>}
+        </details>}
 
         <details className="more">
           <summary>Guardar mais detalhes</summary>
           <div className="fields">
             {area("impressions", "Primeiras impressões", 2)}
-            {area("comments", "Comentários")}
+            {!review && area("comments", "Comentários")}
             {area("quotes", "Frases ou trechos favoritos, um por linha", 2)}
             <div className="field full"><label htmlFor="humor">Como você estava</label>
               <div className="chips">{MOODS.map((m) => <button type="button" key={m} className="chip" aria-pressed={f.mood === m} onClick={() => setF({ ...f, mood: f.mood === m ? "" : m })}>{m}</button>)}</div>

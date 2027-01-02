@@ -1,3 +1,4 @@
+import { switchMode, type BookMode } from "../domain/bookmode";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import { byDate, entryScore } from "../domain/rules";
@@ -120,6 +121,11 @@ export const save = {
   },
   removeItem: async (curation_id: string, work_id: string) => {
     check(await supabase.from("curation_items").delete().match({ curation_id, work_id }).select("work_id"));
+  },
+  bookMode: async (to: BookMode, lib: Library) => {
+    const next = switchMode(to, lib.profile.settings, lib.criteria, () => crypto.randomUUID());
+    if (next.rows.length) check(await supabase.from("criteria").upsert(next.rows).select("id"));
+    await save.profile({ id: lib.profile.id, settings: next.settings });
   },
   goal: async (g: Goal) => { check(await supabase.from("goals").upsert(g, { onConflict: "user_id,year,kind" }).select("year")); },
   removeGoal: async (g: Pick<Goal, "year" | "kind">) => { check(await supabase.from("goals").delete().match({ year: g.year, kind: g.kind }).select("year")); },

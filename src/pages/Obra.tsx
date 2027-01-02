@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Stars } from "../components/BookReview";
+import { NINHO, reactionFor } from "../domain/bookmode";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Bars, ScoreLine } from "../components/charts";
 import { RegisterSheet } from "../components/RegisterSheet";
@@ -110,8 +112,13 @@ const outcomeText = (e: Experience, i: number, kind: Entry["work"]["kind"]) => {
 function HistoryItem({ exp: e, entry, onEdit }: { exp: Experience; entry: Entry; onEdit: () => void }) {
   const date = experienceDate(e), nth = entry.experiences.filter(isFinished).indexOf(e);
   const older = e.ratings.slice(0, -1);
+  // livros avaliados com os critérios do Ninho aparecem como foram dados: em estrelas
+  const now = currentRating(e), byStars = now?.rating_scores.some((r) => NINHO.includes(r.name)) ?? false;
+  const felt = e.reaction ?? (byStars ? reactionFor(now!.weighted_score) : null);
   return (
     <li><div className="history-head"><b>{date ? longDate(date) : "Sem data"}</b><span className="muted">{outcomeText(e, nth, entry.work.kind)}</span><Score value={experienceScore(e)} /><button type="button" className="link small" onClick={onEdit}>Editar</button></div>
+      {byStars && <ul className="star-facts">{now!.rating_scores.toSorted((a, b) => NINHO.indexOf(a.name) - NINHO.indexOf(b.name)).map((r) => <li key={r.criterion_id}><span>{r.name}</span><Stars value={r.score} /></li>)}</ul>}
+      {felt && <p className="felt">{felt}</p>}
       <ExperienceBody exp={e} />
       {older.length > 0 && <p className="muted small">Notas anteriores deste registro: {older.map((r) => `${score(ratingValue(r))} (${shortDate(r.created_at)})`).join(", ")}</p>}</li>
   );

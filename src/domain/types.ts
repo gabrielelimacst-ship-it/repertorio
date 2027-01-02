@@ -24,6 +24,8 @@ export interface Experience {
   id: string; work_id: string; season_number: number | null; outcome: Outcome; started_on: string | null; finished_on: string | null;
   at_time: string | null; company: string | null; place: string | null; platform: string | null; mood: string | null;
   impressions: string | null; comments: string | null; quotes: string[]; photos: string[]; created_at: string;
+  /** "no fim das contas": vazia quando a pessoa não escolheu */
+  reaction?: string | null;
   /** da mais antiga para a mais nova; a última é a que vale */
   ratings: Rating[];
 }
@@ -52,5 +54,5 @@ export interface Curation {
   sort_mode: "manual" | "nota" | "data" | "titulo"; created_at: string; curation_items: CurationItem[];
 }
 export interface Goal { year: number; kind: Kind; target: number; count_mode: CountMode }
-export interface Profile { id: string; display_name: string; settings: { inicio?: string[] } }
+export interface Profile { id: string; display_name: string; settings: { inicio?: string[]; livros?: { modo: "estrelas" | "barras"; criterios: Partial<Record<"estrelas" | "barras", string[]>> } } }
 export interface Activity { id: number; verb: string; work_id: string | null; payload: Record<string, unknown>; created_at: string }
