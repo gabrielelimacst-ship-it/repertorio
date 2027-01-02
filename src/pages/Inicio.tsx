@@ -71,7 +71,7 @@ export function Inicio() {
           <p className="counts">{kinds.map((k) => <span key={k}><b>{counts[k]}</b> {counts[k] === 1 ? KIND[k].one : KIND[k].many}</span>)}{extra && <span>{extra}</span>}</p>
           {filled && <Link className="btn" to="/buscar">{searchLabel}</Link>}
         </div>
-        <h2 className="goals-title">Metas do ano</h2>
+        <section className="card"><h2 className="goals-title">Metas do ano</h2>
         <div className="goals">
           {goals.map(({ g, p }) => (
             <Link to="/metas" key={g.kind} className="goal"><span><b>{p.done}</b> de {kindCount(g.target, g.kind)}</span>
@@ -79,8 +79,8 @@ export function Inicio() {
               <small className="muted">{p.remaining === 0 ? "Meta cumprida" : p.perMonth == null ? `Fechou em ${p.pct}%` : `Faltam ${p.remaining}, cerca de ${upTo1(p.perMonth)} por mês`}</small></Link>
           ))}
           {!goals.length && <p className="muted">Nenhuma meta para {year}. <Link to="/metas">Definir uma</Link>, se quiser.</p>}
-        </div>
-        <div className="stage">
+        </div></section>
+        <div className="stage card">
           {filled ? world === "filme" ? <FilmStrip items={items} empty={ghosts} /> : world === "serie" ? <SeasonBoard entries={board} onRegister={registerSeason} /> : <Shelf items={items} ghosts={ghosts} /> : <div className="shelf-empty"><Art n="sofa" /><p>{EMPTY[world ?? "tudo"][lib.entries.length ? 1 : 0].replace("{ano}", String(year))}</p><Link className="btn" to="/buscar">{searchLabel}</Link></div>}
           {items.length > 0 && (!world || world === "livro") && <div className="hero-foot">{!world && <Legend />}<p>Quanto mais alta a lombada, maior a nota. Quanto mais larga, mais tempo.{ghosts > 0 && " Os contornos são o que falta para as metas."}{world === "livro" && items.some((c) => c.entry.is_favorite) && " As vermelhas são as suas favoritas."}</p></div>}
         </div>
